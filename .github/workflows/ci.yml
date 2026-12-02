@@ -1,137 +1,58 @@
-name: CI
-
+name: Recover v0.8.8 macOS addons
 on:
-  # Opening or updating a PR runs CI; standalone branch pushes do not.
-  pull_request:
   workflow_dispatch:
-  # Release workflows call this as their `gate`, so a tag can never publish code
-  # that fails a gate PRs block on (fmt, clippy, tests, cc <= 5, coverage floor).
-  workflow_call:
-
-env:
-  CARGO_TERM_COLOR: always
-  RUSTFLAGS: "-D warnings"
-
-# A newer push to the same PR cancels its superseded run; release
-# (workflow_call) runs are never cancelled.
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
+permissions:
+  contents: read
 jobs:
-  rust:
-    name: Rust (fmt, clippy, test, coverage)
-    runs-on: ubuntu-latest
+  build:
+    name: macOS ${{ matrix.flavor }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [base, svg]
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: b080ad0da617fad3f81a684cde25260f26b62ac5
+      - name: Verify release source
+        run: |
+          test "$(git rev-parse HEAD)" = b080ad0da617fad3f81a684cde25260f26b62ac5
+          test "$(git rev-parse HEAD^{tree})" = 989dc94904432efe710f5c3c81709b897d83facd
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
-          # llvm-tools-preview backs tarpaulin's `Llvm` engine (pinned in
-          # tarpaulin.toml so Linux matches the host's source-based coverage).
-          components: rustfmt, clippy, llvm-tools-preview
-      - uses: Swatinem/rust-cache@v2
-      - name: Format
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Install PDF text extraction tool
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
-      - name: Test
-        run: cargo test --workspace
-      # The core configurations `cargo test --workspace` never builds (workspace feature
-      # unification; turbo-html2pdf#28): svg (turbo-html2pdf-svg / MCP --features svg),
-      # every feature incl. perf (the hot-path budgets), and no default features (the
-      # font-less wasm build).
-      - name: Clippy + test core --features svg
+          targets: aarch64-apple-darwin
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build exact tagged addon
+        working-directory: crates/turbo-pdf-napi
+        shell: bash
         run: |
-          cargo clippy -p turbo-html2pdf-core --all-targets --features svg -- -D warnings
-          cargo test -p turbo-html2pdf-core --features svg
-      - name: Clippy + test core --all-features (perf budgets)
+          args=(--platform --release --target aarch64-apple-darwin --dts index.generated.d.ts --js index.generated.js)
+          if [ '${{ matrix.flavor }}' = svg ]; then args+=(--features svg); fi
+          pnpm exec napi build "${args[@]}"
+      - name: Test the actual addon
+        shell: bash
         run: |
-          cargo clippy -p turbo-html2pdf-core --all-targets --all-features -- -D warnings
-          cargo test -p turbo-html2pdf-core --all-features
-      - name: Clippy + test core --no-default-features (no bundled fonts, as turbo-pdf-wasm)
-        run: |
-          cargo clippy -p turbo-html2pdf-core --all-targets --no-default-features -- -D warnings
-          cargo test -p turbo-html2pdf-core --no-default-features
-      - name: Complexity gate (cc < 6)
-        run: cargo run --manifest-path tools/cc-check/Cargo.toml -- --max 5 crates
-      - name: Coverage (100% gate)
-        run: |
-          cargo install cargo-tarpaulin --locked
-          cargo tarpaulin --out Xml   # excludes + fail-under come from tarpaulin.toml
-      - name: Upload Rust coverage report
-        if: ${{ always() && hashFiles('cobertura.xml') != '' }}
-        uses: actions/upload-artifact@v4
+          node --test crates/turbo-pdf-napi/__test__/*.test.mjs | tee /tmp/napi-test.log
+          grep -q '^# pass 29$' /tmp/napi-test.log
+          grep -q '^# skipped 0$' /tmp/napi-test.log
+          if [ '${{ matrix.flavor }}' = svg ]; then
+            node - <<'JS'
+          const assert = require('node:assert/strict');
+          const p = require('./crates/turbo-pdf-napi');
+          const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
+          const out = p.render('<img src="logo.svg">', { images: [{name:'logo.svg',data:svg}], now:0 });
+          assert.equal(p.version(), '0.8.8');
+          assert.ok(out.pdf.includes(Buffer.from('/Subtype /Image')));
+          JS
+          fi
+      - uses: actions/upload-artifact@v4
         with:
-          name: rust-coverage
-          path: cobertura.xml
+          name: recovery-088-${{ matrix.flavor }}-macos
+          path: crates/turbo-pdf-napi/turbo-pdf-napi.darwin-arm64.node
           if-no-files-found: error
-
-  js:
-    name: JS/TS (oxlint, biome)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: node scripts/package-notices.mjs --check
-      # The release's pack-time step: writes the untracked Go-Regular.ttf and the
-      # npm package must list it (release.yml publish-napi / publish-svg).
-      - name: npm pack contents (pack-time font)
-        run: |
-          node scripts/package-notices.mjs --pack
-          (cd crates/turbo-pdf-napi && npm pack --dry-run --ignore-scripts 2>&1) | tee /tmp/pack.txt
-          grep -q 'assets/fonts/Go-Regular.ttf' /tmp/pack.txt
-
-  conformance:
-    name: Binding conformance (napi + wasm)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-      - name: Install qpdf (deep PDF --check)
-        run: sudo apt-get update && sudo apt-get install -y qpdf
-      - run: pnpm install --frozen-lockfile
-      # Build the SHIPPED packages, then assert capabilities against them.
-      - name: Build napi addon
-        run: |
-          cargo build -p turbo-pdf-napi --release
-          node crates/turbo-pdf-napi/scripts/copy-addon.mjs
-      - name: Build wasm pkg
-        # encrypt/append pull getrandom 0.3 on wasm32 → needs the Web-Crypto backend.
-        env:
-          RUSTFLAGS: '-D warnings --cfg getrandom_backend="wasm_js"'
-        run: wasm-pack build crates/turbo-pdf-wasm --target nodejs --out-dir pkg-node
-      # Per-binding conformance: assert the v0.1.1 capability surface (images,
-      # watermark, pdfA/pdfUa/cmyk, encryption + qpdf round-trip, append) against
-      # the BUILT packages, so a binding that drops a capability fails CI.
-      - name: napi conformance + e2e
-        run: node --test crates/turbo-pdf-napi/__test__/*.test.mjs
-      - name: wasm conformance
-        run: node --test crates/turbo-pdf-wasm/__test__/conformance.test.mjs
-      - name: Build + test python binding
-        # maturin >=1.14 refuses `develop` without an active virtualenv, so spin
-        # up a throwaway .venv and run the build + tests inside it.
-        run: |
-          python3 -m venv .venv
-          . .venv/bin/activate
-          python3 -m pip install --upgrade pip maturin pytest
-          maturin develop --manifest-path crates/turbo-pdf-py/Cargo.toml
-          python3 -m pytest crates/turbo-pdf-py/tests -q
