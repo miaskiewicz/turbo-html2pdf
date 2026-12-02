@@ -1,58 +1,117 @@
-name: Recover v0.8.8 macOS addons
+name: Publish missing v0.8.8 npm packages
 on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
-  build:
-    name: macOS ${{ matrix.flavor }}
-    runs-on: macos-15
-    strategy:
-      fail-fast: false
-      matrix:
-        flavor: [base, svg]
+  publish:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: b080ad0da617fad3f81a684cde25260f26b62ac5
-      - name: Verify release source
+          fetch-depth: 0
+      - name: Verify release and original gates
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           test "$(git rev-parse HEAD)" = b080ad0da617fad3f81a684cde25260f26b62ac5
           test "$(git rev-parse HEAD^{tree})" = 989dc94904432efe710f5c3c81709b897d83facd
+          test "$(git rev-parse v0.8.8^{})" = "$(git rev-parse HEAD)"
+          gh api 'repos/miaskiewicz/turbo-html2pdf/actions/runs/46914777150/attempts/1/jobs?per_page=100' > /tmp/original-jobs.json
+          python3 - <<'PY'
+          import json
+          jobs={j['name']:j['conclusion'] for j in json.load(open('/tmp/original-jobs.json'))['jobs']}
+          names=['release guard (no [patch], no git sources, versions == tag)', 'gate (full CI) / Rust (fmt, clippy, test, coverage)', 'gate (full CI) / JS/TS (oxlint, biome)', 'gate (full CI) / Binding conformance (napi + wasm)']
+          for mode in ('turbo-html2pdf','turbo-html2pdf-svg'):
+              for target in ('x86_64-unknown-linux-gnu','aarch64-unknown-linux-gnu','x86_64-pc-windows-msvc','x86_64-unknown-linux-musl'):
+                  names.append(f'build {mode} {target}')
+          missing=[(n,jobs.get(n)) for n in names if jobs.get(n)!='success']
+          if missing: raise SystemExit(f'original release gates not green: {missing}')
+          print('Original release gate and eight non-macOS builds passed')
+          PY
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          registry-url: https://registry.npmjs.org
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Build exact tagged addon
-        working-directory: crates/turbo-pdf-napi
+      - name: Prepare font notices
+        run: node scripts/package-notices.mjs --pack
+      - name: Download successful tagged builds
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          args=(--platform --release --target aarch64-apple-darwin --dts index.generated.d.ts --js index.generated.js)
-          if [ '${{ matrix.flavor }}' = svg ]; then args+=(--features svg); fi
-          pnpm exec napi build "${args[@]}"
-      - name: Test the actual addon
+          set -euo pipefail
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-msvc x86_64-unknown-linux-musl; do
+            gh run download 46914777150 --name "napi-bindings-$target" --dir artifacts/base
+            gh run download 46914777150 --name "napi-svg-bindings-$target" --dir artifacts/svg
+          done
+          gh run download 46924463274 --name recovery-088-base-macos --dir artifacts/base
+          gh run download 46924463274 --name recovery-088-svg-macos --dir artifacts/svg
+          for kind in base svg; do
+            for name in linux-x64-gnu linux-arm64-gnu win32-x64-msvc linux-x64-musl darwin-arm64; do
+              test -s "artifacts/$kind/turbo-pdf-napi.$name.node"
+            done
+            f="artifacts/$kind/turbo-pdf-napi.linux-x64-musl.node"
+            if strings -a "$f" | grep -qE 'ld-linux-x86-64\.so\.2|GLIBC_[0-9]'; then echo 'not musl' >&2; exit 1; fi
+          done
+      - name: Publish only missing packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
-          node --test crates/turbo-pdf-napi/__test__/*.test.mjs | tee /tmp/napi-test.log
-          grep -q '^# pass 29$' /tmp/napi-test.log
-          grep -q '^# skipped 0$' /tmp/napi-test.log
-          if [ '${{ matrix.flavor }}' = svg ]; then
-            node - <<'JS'
-          const assert = require('node:assert/strict');
-          const p = require('./crates/turbo-pdf-napi');
-          const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
-          const out = p.render('<img src="logo.svg">', { images: [{name:'logo.svg',data:svg}], now:0 });
-          assert.equal(p.version(), '0.8.8');
-          assert.ok(out.pdf.includes(Buffer.from('/Subtype /Image')));
+          set -euo pipefail
+          published() {
+            local name="$1" code
+            code=$(curl -sS -o /tmp/registry.json -w '%{http_code}' "https://registry.npmjs.org/$name/0.8.8") || exit 1
+            if [ "$code" = 404 ]; then return 1; fi
+            if [ "$code" != 200 ]; then echo "registry error for $name: $code" >&2; exit 1; fi
+            NAME="$name" python3 - <<'PY' || exit 1
+          import json,os,urllib.request,base64,hashlib,tarfile,io
+          m=json.load(open('/tmp/registry.json')); name=os.environ['NAME']
+          assert m['name']==name and m['version']=='0.8.8'
+          data=urllib.request.urlopen(m['dist']['tarball']).read()
+          assert 'sha512-'+base64.b64encode(hashlib.sha512(data).digest()).decode()==m['dist']['integrity']
+          with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as t:
+              p=json.load(t.extractfile('package/package.json')); assert p['name']==name and p['version']=='0.8.8'
+              files=set(t.getnames())
+              if name in ('turbo-html2pdf','turbo-html2pdf-svg'):
+                  for platform in ('linux-x64-gnu','linux-arm64-gnu','win32-x64-msvc','linux-x64-musl','darwin-arm64'):
+                      assert 'package/turbo-pdf-napi.'+platform+'.node' in files
+                  assert 'package/assets/fonts/Go-Regular.ttf' in files
+              else: assert any(f.startswith('package/dist/') for f in files)
+          print(name,'0.8.8 is already published; archive verified')
+          PY
+            return 0
+          }
+          for kind in base svg; do
+            dest=crates/turbo-pdf-napi
+            rm -f "$dest"/*.node
+            cp artifacts/"$kind"/*.node "$dest"/
+            if [ "$kind" = base ]; then name=turbo-html2pdf; else name=turbo-html2pdf-svg; fi
+            (cd "$dest" && npm pkg set name="$name" version=0.8.8)
+            SVG_MODE="$kind" NODE_ENV=production node - <<'JS'
+          const assert=require('node:assert/strict'); const p=require('./crates/turbo-pdf-napi');
+          assert.equal(p.version(),'0.8.8'); const r=p.render('<p>release smoke</p>',{now:0});
+          assert.ok(r.pdf.subarray(0,5).toString()==='%PDF-');
+          if(process.env.SVG_MODE==='svg') {
+            const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
+            const image=p.render('<img src="logo.svg">',{images:[{name:'logo.svg',data:svg}],now:0});
+            assert.ok(image.pdf.includes(Buffer.from('/Subtype /Image')));
+          }
           JS
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: recovery-088-${{ matrix.flavor }}-macos
-          path: crates/turbo-pdf-napi/turbo-pdf-napi.darwin-arm64.node
-          if-no-files-found: error
+            if ! published "$name"; then (cd "$dest" && npm publish --access public --ignore-scripts); fi
+          done
+          for name in react template; do
+            pkg="turbo-html2pdf-$name"
+            if ! published "$pkg"; then
+              pnpm --filter "$pkg" build
+              pnpm --filter "$pkg" publish --access public --no-git-checks
+            fi
+          done
