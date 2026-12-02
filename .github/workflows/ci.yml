@@ -1,4 +1,4 @@
-name: Publish missing v0.8.8 npm packages
+name: Publish missing v0.8.8 SVG addon
 on:
   workflow_dispatch:
 permissions:
@@ -21,25 +21,24 @@ jobs:
           test "$(git rev-parse HEAD^{tree})" = 989dc94904432efe710f5c3c81709b897d83facd
           test "$(git rev-parse v0.8.8^{})" = "$(git rev-parse HEAD)"
           gh api 'repos/miaskiewicz/turbo-html2pdf/actions/runs/46914777150/attempts/1/jobs?per_page=100' > /tmp/original-jobs.json
+          gh api 'repos/miaskiewicz/turbo-html2pdf/actions/runs/46924463274' > /tmp/recovery-run.json
           python3 - <<'PY'
           import json
           jobs={j['name']:j['conclusion'] for j in json.load(open('/tmp/original-jobs.json'))['jobs']}
           names=['release guard (no [patch], no git sources, versions == tag)', 'gate (full CI) / Rust (fmt, clippy, test, coverage)', 'gate (full CI) / JS/TS (oxlint, biome)', 'gate (full CI) / Binding conformance (napi + wasm)']
-          for mode in ('turbo-html2pdf','turbo-html2pdf-svg'):
-              for target in ('x86_64-unknown-linux-gnu','aarch64-unknown-linux-gnu','x86_64-pc-windows-msvc','x86_64-unknown-linux-musl'):
-                  names.append(f'build {mode} {target}')
+          for target in ('x86_64-unknown-linux-gnu','aarch64-unknown-linux-gnu','x86_64-pc-windows-msvc','x86_64-unknown-linux-musl'):
+              names.append(f'build turbo-html2pdf-svg {target}')
           missing=[(n,jobs.get(n)) for n in names if jobs.get(n)!='success']
           if missing: raise SystemExit(f'original release gates not green: {missing}')
-          print('Original release gate and eight non-macOS builds passed')
+          r=json.load(open('/tmp/recovery-run.json'))
+          assert r['conclusion']=='success' and r['head_sha']=='f988f5b2b4a88254f719b5e36c71a4d4e9565994', r
+          print('Original gate, four non-macOS SVG builds and macOS recovery passed')
           PY
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
           registry-url: https://registry.npmjs.org
       - uses: dtolnay/rust-toolchain@stable
-      - run: pnpm install --frozen-lockfile --ignore-scripts
       - name: Prepare font notices
         run: node scripts/package-notices.mjs --pack
       - name: Download successful tagged builds
@@ -49,69 +48,54 @@ jobs:
         run: |
           set -euo pipefail
           for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-pc-windows-msvc x86_64-unknown-linux-musl; do
-            gh run download 46914777150 --name "napi-bindings-$target" --dir artifacts/base
             gh run download 46914777150 --name "napi-svg-bindings-$target" --dir artifacts/svg
           done
-          gh run download 46924463274 --name recovery-088-base-macos --dir artifacts/base
           gh run download 46924463274 --name recovery-088-svg-macos --dir artifacts/svg
-          for kind in base svg; do
-            for name in linux-x64-gnu linux-arm64-gnu win32-x64-msvc linux-x64-musl darwin-arm64; do
-              test -s "artifacts/$kind/turbo-pdf-napi.$name.node"
-            done
-            f="artifacts/$kind/turbo-pdf-napi.linux-x64-musl.node"
-            if strings -a "$f" | grep -qE 'ld-linux-x86-64\.so\.2|GLIBC_[0-9]'; then echo 'not musl' >&2; exit 1; fi
+          for name in linux-x64-gnu linux-arm64-gnu win32-x64-msvc linux-x64-musl darwin-arm64; do
+            test -s "artifacts/svg/turbo-pdf-napi.$name.node"
           done
-      - name: Publish only missing packages
+          f=artifacts/svg/turbo-pdf-napi.linux-x64-musl.node
+          if strings -a "$f" | grep -qE 'ld-linux-x86-64\.so\.2|GLIBC_[0-9]'; then echo 'not musl' >&2; exit 1; fi
+          sha256sum artifacts/svg/*.node
+      - name: Assemble and smoke-test SVG package
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=crates/turbo-pdf-napi
+          cp artifacts/svg/*.node "$dest"/
+          (cd "$dest" && npm pkg set name=turbo-html2pdf-svg version=0.8.8)
+          node - <<'JS'
+          const assert=require('node:assert/strict'); const p=require('./crates/turbo-pdf-napi');
+          const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
+          const r=p.render('<img src="logo.svg">',{images:[{name:'logo.svg',data:svg}],now:0});
+          assert.equal(p.version(),'0.8.8'); assert.ok(r.pdf.includes(Buffer.from('/Subtype /Image')));
+          JS
+          (cd "$dest" && npm pack --dry-run --ignore-scripts 2>&1) | tee /tmp/pack.txt
+          grep -q 'assets/fonts/Go-Regular.ttf' /tmp/pack.txt
+      - name: Publish SVG only if missing
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          published() {
-            local name="$1" code
-            code=$(curl -sS -o /tmp/registry.json -w '%{http_code}' "https://registry.npmjs.org/$name/0.8.8") || exit 1
-            if [ "$code" = 404 ]; then return 1; fi
-            if [ "$code" != 200 ]; then echo "registry error for $name: $code" >&2; exit 1; fi
-            NAME="$name" python3 - <<'PY' || exit 1
-          import json,os,urllib.request,base64,hashlib,tarfile,io
-          m=json.load(open('/tmp/registry.json')); name=os.environ['NAME']
-          assert m['name']==name and m['version']=='0.8.8'
+          code=$(curl -sS -o /tmp/registry.json -w '%{http_code}' https://registry.npmjs.org/turbo-html2pdf-svg/0.8.8)
+          if [ "$code" = 404 ]; then
+            (cd crates/turbo-pdf-napi && npm publish --access public --ignore-scripts)
+          elif [ "$code" = 200 ]; then
+            python3 - <<'PY'
+          import json,urllib.request,base64,hashlib,tarfile,io
+          m=json.load(open('/tmp/registry.json')); assert m['name']=='turbo-html2pdf-svg' and m['version']=='0.8.8'
           data=urllib.request.urlopen(m['dist']['tarball']).read()
           assert 'sha512-'+base64.b64encode(hashlib.sha512(data).digest()).decode()==m['dist']['integrity']
           with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as t:
-              p=json.load(t.extractfile('package/package.json')); assert p['name']==name and p['version']=='0.8.8'
+              p=json.load(t.extractfile('package/package.json')); assert p['name']=='turbo-html2pdf-svg' and p['version']=='0.8.8'
               files=set(t.getnames())
-              if name in ('turbo-html2pdf','turbo-html2pdf-svg'):
-                  for platform in ('linux-x64-gnu','linux-arm64-gnu','win32-x64-msvc','linux-x64-musl','darwin-arm64'):
-                      assert 'package/turbo-pdf-napi.'+platform+'.node' in files
-                  assert 'package/assets/fonts/Go-Regular.ttf' in files
-              else: assert any(f.startswith('package/dist/') for f in files)
-          print(name,'0.8.8 is already published; archive verified')
+              for platform in ('linux-x64-gnu','linux-arm64-gnu','win32-x64-msvc','linux-x64-musl','darwin-arm64'):
+                  assert 'package/turbo-pdf-napi.'+platform+'.node' in files
+              assert 'package/assets/fonts/Go-Regular.ttf' in files
+          print('SVG 0.8.8 already published; archive verified')
           PY
-            return 0
-          }
-          for kind in base svg; do
-            dest=crates/turbo-pdf-napi
-            rm -f "$dest"/*.node
-            cp artifacts/"$kind"/*.node "$dest"/
-            if [ "$kind" = base ]; then name=turbo-html2pdf; else name=turbo-html2pdf-svg; fi
-            (cd "$dest" && npm pkg set name="$name" version=0.8.8)
-            SVG_MODE="$kind" NODE_ENV=production node - <<'JS'
-          const assert=require('node:assert/strict'); const p=require('./crates/turbo-pdf-napi');
-          assert.equal(p.version(),'0.8.8'); const r=p.render('<p>release smoke</p>',{now:0});
-          assert.ok(r.pdf.subarray(0,5).toString()==='%PDF-');
-          if(process.env.SVG_MODE==='svg') {
-            const svg=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>');
-            const image=p.render('<img src="logo.svg">',{images:[{name:'logo.svg',data:svg}],now:0});
-            assert.ok(image.pdf.includes(Buffer.from('/Subtype /Image')));
-          }
-          JS
-            if ! published "$name"; then (cd "$dest" && npm publish --access public --ignore-scripts); fi
-          done
-          for name in react template; do
-            pkg="turbo-html2pdf-$name"
-            if ! published "$pkg"; then
-              pnpm --filter "$pkg" build
-              pnpm --filter "$pkg" publish --access public --no-git-checks
-            fi
-          done
+          else
+            echo "Registry returned $code; refusing to publish" >&2
+            exit 1
+          fi
