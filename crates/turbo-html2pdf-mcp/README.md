@@ -4,10 +4,10 @@ A native **MCP** (Model Context Protocol) server for HTML/CSS + Jinja → PDF �
 hand-rolled JSON-RPC 2.0 over stdio, no SDK — exposing the
 [turbo-html2pdf](https://github.com/miaskiewicz/turbo-html2pdf) engine as tools
 an agent can call. It drives the same `turbo-html2pdf-core` pipeline as the npm
-(N-API) and PyPI (PyO3) bindings, with the full capability surface (PDF/A,
-PDF/UA, CMYK, AES-256 encryption, watermarks, named images, foreign-PDF append,
-bundled fonts). Only `svg` is omitted, matching the standard `turbo-html2pdf`
-npm package.
+(N-API) and PyPI (PyO3) bindings. It supports PDF/A, PDF/UA, CMYK, AES-256
+encryption, watermarks, named images, foreign-PDF append and bundled fonts. The
+standard build omits SVG; use the `svg` feature when building the MCP crate.
+It does not expose Node's post-render `stamp` API.
 
 ## Build & run
 
