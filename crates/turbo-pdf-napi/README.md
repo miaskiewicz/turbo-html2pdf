@@ -34,6 +34,5 @@ HTML/CSS support is a subset; the engine does not fetch external assets.
 - [Benchmarks and deployment](https://github.com/miaskiewicz/turbo-html2pdf/blob/main/README.md)
 - [TypeScript API](https://github.com/miaskiewicz/turbo-html2pdf/blob/main/crates/turbo-pdf-napi/index.d.ts)
 
-The 0.8.8 release is a candidate; see the
-[release notes](https://github.com/miaskiewicz/turbo-html2pdf/blob/main/docs/RELEASE-0.8.8.md).
+See the [0.8.8 release notes](https://github.com/miaskiewicz/turbo-html2pdf/blob/main/docs/RELEASE-0.8.8.md).
 MIT; bundled fonts have separate notices in `THIRD_PARTY_NOTICES.md`.

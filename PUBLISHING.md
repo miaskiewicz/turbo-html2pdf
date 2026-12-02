@@ -20,12 +20,9 @@ while a `[patch]` section or a git source in `Cargo.lock` remains, or when the
 workspace, Cargo.lock, napi/react/template `package.json`, `pyproject.toml` or mcp's
 core pin disagree with the tag.
 
-The v0.8.8 candidate currently retains the accepted Git cohort at
-`6d575412dc7f2789aa6d12b3d57a8617fb7630fb`. That commit's DOM manifests
-are still 0.8.7. After the producer publishes its final release, review the
-published source, coherently repin the core and layout requirements and lockfile,
-and rerun the gates against that final graph. Do not release v0.8.8 against the old 0.8.7 registry dependencies.
-See [the candidate notes](docs/RELEASE-0.8.8.md) for the remaining steps.
+The v0.8.8 release uses exact `=0.8.8` registry requirements for both
+`turbo-dom` and `turbo-dom-layout`. Its initial Git acceptance cohort is recorded
+separately in [the candidate notes](docs/RELEASE-0.8.8.md).
 
 The npm packages `turbo-html2pdf` and `turbo-html2pdf-svg` ship
 `assets/fonts/Go-Regular.ttf`, which is not tracked (no vendored font copy): the

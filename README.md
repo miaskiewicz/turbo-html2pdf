@@ -87,9 +87,8 @@ pnpm check
 CI also checks Rust feature variants, complexity, 100% line coverage and binding
 conformance. See [PUBLISHING.md](PUBLISHING.md) for the full gate.
 
-The **0.8.8 release candidate is not yet published**. Its initial acceptance
-cohort uses turbo-dom commit `6d575412`; the final dependency repin awaits the
-producer release. See the [candidate notes](docs/RELEASE-0.8.8.md).
+Version 0.8.8 uses the published `turbo-dom` and `turbo-dom-layout` 0.8.8
+crates. See the [release notes](docs/RELEASE-0.8.8.md) for validation details.
 
 ## License
 

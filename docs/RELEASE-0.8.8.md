@@ -1,15 +1,17 @@
-# turbo-html2pdf 0.8.8 candidate
+# turbo-html2pdf 0.8.8
 
-This release is in preparation. It is not published. Its first acceptance
-cohort pins turbo-dom and turbo-dom-layout to
-`6d575412dc7f2789aa6d12b3d57a8617fb7630fb`, whose manifests still say 0.8.7.
-The producer's final v0.8.8 source and publication are pending.
+This release uses the published `turbo-dom` and `turbo-dom-layout` 0.8.8 crates. Their archives identify tagged
+producer commit `82d00da4e3a320aa9a18325f610c13a4fc233db2`; their packaged source
+files were compared byte-for-byte with that commit. The `.cargo_vcs_info.json`
+files report a dirty worktree, so the byte comparison is part of the receipt.
+Relative to the first accepted cohort (`6d575412dc7f2789aa6d12b3d57a8617fb7630fb`),
+the two source trees differ only in version declarations in their manifests.
 
-## Draft release notes
+## Release notes
 
 - Preserve absolute-position containing blocks during flex placement, and fix
   admission of ordinary CSS selector rules through the shared DOM and layout
-  engine. The final list depends on the producer's published release.
+  engine.
 - A local release-addon sanity check against v0.8.7 found pooled median changes
   from −4.4% to +5.9% across invoice, 100-row report, legal and mixed workloads
   in warm and cold modes. The runs shared the host with other work; they are not
@@ -27,20 +29,16 @@ build rendered extractable text. Python passed 19 tests. React and template
 packages built and passed 22 and 3 tests respectively. npm dry-run pack lists
 were checked locally. Release workflow packaging stamps the public WASM names.
 
-The `v0.8.8` and `pyv0.8.8` release guards currently fail only because the
-intentional Git patch and Git lock sources remain. The final producer repin,
-registry package verification and platform CI remain outstanding.
+The initial cohort checks and benchmark remain attributed to their original
+source in the [acceptance receipt](DOM-088-ACCEPTANCE.md). Both release guards
+pass after the registry repin. Final registry-graph validation and platform CI
+must pass on the release head before publication.
 
 ## Before publishing
 
-1. Wait for the final turbo-dom release. Verify its published source and exact
-   core and layout versions, then update both exact requirements and the lockfile
-   together. Do not treat the first cohort as the final registry source.
-2. Repeat source-sensitive tests, package checks and the release guards against
-   the final registry graph. Compare the published source and assets with the
-   validated cohort; record any changed behavior and rerun affected controls.
-3. Run all CI jobs on the final release head, including platform builds. Review
-   npm and crate packages. Follow [PUBLISHING.md](../PUBLISHING.md) for the
-   complete gates and publication procedure.
-4. Merge and tag only after the user authorizes release. Both release tags must
-   identify the verified merge commit.
+1. Run the full local gates and package verification against the final registry
+   graph. Keep the earlier cohort receipt under its original SHA.
+2. Run all CI jobs on the final release head, including platform builds. Review
+   npm and crate packages. Follow [PUBLISHING.md](../PUBLISHING.md).
+3. Merge only the green release head, verify the merge tree, and tag that same
+   merge commit for npm/crates and PyPI publication.
