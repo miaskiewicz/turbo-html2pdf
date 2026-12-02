@@ -20,6 +20,14 @@ while a `[patch]` section or a git source in `Cargo.lock` remains, or when the
 workspace, Cargo.lock, napi/react/template `package.json`, `pyproject.toml` or mcp's
 core pin disagree with the tag.
 
+The v0.8.8 candidate currently retains the accepted Git cohort at
+`6d575412dc7f2789aa6d12b3d57a8617fb7630fb`. That commit's DOM manifests
+are still 0.8.7. After the producer publishes its final release, review the
+published source, coherently repin the core and layout requirements and lockfile,
+and rerun the gates against that final graph. The v0.8.7 commands below are a
+historical example, not instructions to release v0.8.8 against 0.8.7.
+See [the candidate notes](docs/RELEASE-0.8.8.md) for the remaining steps.
+
 The npm packages `turbo-html2pdf` and `turbo-html2pdf-svg` ship
 `assets/fonts/Go-Regular.ttf`, which is not tracked (no vendored font copy): the
 publish jobs run `node scripts/package-notices.mjs --pack` (fails on a stale tracked

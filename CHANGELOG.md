@@ -4,6 +4,18 @@ All notable changes to turbo-html2pdf are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer. The npm,
 PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`).
 
+## [0.8.8] — Unreleased
+
+### Changed
+
+- Prepare the next release against a frozen turbo-dom acceptance cohort. It
+  preserves absolute-position containing blocks through flex placement and fixes
+  admission of ordinary CSS selector rules. The final dependency version and
+  registry source await the turbo-dom release.
+- A local v0.8.7 comparison covers invoice, report, legal and mixed PDF renders.
+  See the [acceptance receipt](docs/DOM-088-ACCEPTANCE.md) for measurements and
+  shared-host context.
+
 ## [0.8.7] — 2026-11-27
 
 This release uses the published `turbo-dom` and `turbo-dom-layout` 0.8.7

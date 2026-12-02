@@ -202,7 +202,7 @@ fs.writeFileSync('out.pdf', pdf)   // %PDF-1.7
 
 ## Status
 
-`v0.8.7` is the candidate version for npm, PyPI and crates.io.
+`v0.8.8` is the candidate version for npm, PyPI and crates.io.
 The root `PUBLISHING.md` covers registry verification. The core engine is heavily tested (the `turbo-html2pdf-core`
 crate holds 100% line coverage with a cyclomatic-complexity ≤ 5 gate). Bindings:
 Node (N-API), WebAssembly and Python (PyO3), plus the Rust MCP server. See [`docs/`](https://github.com/miaskiewicz/turbo-html2pdf/blob/main/docs/) for the full guide and

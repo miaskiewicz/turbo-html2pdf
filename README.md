@@ -53,7 +53,7 @@ string* — they pair with a render package (`turbo-html2pdf` on Node, a
 PDF. The Rust engine lives in
 [`crates/turbo-html2pdf-core`](https://github.com/miaskiewicz/turbo-html2pdf/tree/main/crates/turbo-html2pdf-core).
 
-> Release candidate **`v0.8.7`**. See the [changelog](CHANGELOG.md) and
+> Release candidate **`v0.8.8`**. See the [changelog](CHANGELOG.md) and
 > [publishing and registry verification](PUBLISHING.md).
 
 ### Amazon Linux 2023 and AWS Lambda
@@ -523,13 +523,13 @@ lint run as separate jobs. macOS and Windows builds run only in the release work
 
 ## Status
 
-The **`v0.8.7`** candidate uses exact `=0.8.7` requirements for
-`turbo-dom` and `turbo-dom-layout`, temporarily resolved from Git at
-`dd2771f66da8670e22d6136c0ec13027e6c1a0e3`. The [release procedure](PUBLISHING.md)
-covers switching to the registry crates. The `v0.8.7` tag publishes npm and
-crates.io packages and MCP archives. The `pyv0.8.7` tag publishes PyPI wheels
-and an sdist from the same merge commit. See the [guide](docs/guide.md) and the
-[changelog](CHANGELOG.md) for usage and release changes.
+The **`v0.8.8`** candidate is under preparation. Its first acceptance cohort
+uses `turbo-dom` and `turbo-dom-layout` at Git revision
+`6d575412dc7f2789aa6d12b3d57a8617fb7630fb`, with exact `=0.8.7`
+requirements matching that revision's manifests. The [acceptance receipt](docs/DOM-088-ACCEPTANCE.md)
+records its tests and benchmark sanity check. The final producer release and
+registry transition remain pending; follow [PUBLISHING.md](PUBLISHING.md) before
+release. The historical benchmark above remains tied to its measured source.
 
 ## License
 
