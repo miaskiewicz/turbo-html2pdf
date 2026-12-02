@@ -5,9 +5,8 @@ The template is HTML markup with embedded [MiniJinja](https://github.com/mitsuhi
 logic and `t:` paged-media directives. Pagination is automatic — **page count is
 an output, never an input.**
 
-This guide is split into focused pages. Everything in them is verified against
-the source and the test suite; deferred / partial features are flagged
-explicitly.
+This guide is split into focused pages. Deferred and partial features are
+flagged alongside the supported behavior.
 
 ## Contents
 
@@ -48,24 +47,19 @@ const program = compile(templateSource)   // compile once
 const { pdf } = program.render({           // render many
   data: { title: 'Invoice', lines: [{ label: 'Widget', amount: 1234.5 }] },
   css: '@page { size: A4; margin: 20mm }',
-  fonts: [fs.readFileSync('font.ttf')],
   now: 0,
 })
 fs.writeFileSync('invoice.pdf', pdf)
 ```
 
-## What is not implemented yet
+## Feature support and limits
 
-So you don't build on sand, the notable deferred items (verified against
-`TODO(phase…)` markers in the code) are:
+See [features and runtime support](features.md) for images, output modes and
+binding differences. In particular, Node and WASM support named raster images;
+the Python `images` argument is currently ignored. Endnotes and anchors are
+implemented in the standard bindings and have feature gates in Rust.
 
-- **Images** — `<img>` is not laid out and the `images` binding input is a no-op
-  (`TODO(phase9b)`). There is no image overflow cap in the code.
-- **Page masters** — `<t:page-master>`, `<t:variant>`, `<t:use-master>`,
-  `<t:region>`, the general `<t:counter>`, and `<t:leader>` are parsed but not
-  implemented (`TODO(phase7b)`).
-- **Endnotes / section anchors** — `<t:endnote>`, `<t:endnotes>`, `<t:anchor>`,
-  and `section`-reset footnotes are parsed/accepted but not implemented
-  (`TODO(phase15)`); `section` reset is treated as continuous.
-- **Custom footnote separator** — `<t:footnote-separator>` is recognized but the
-  band always paints the built-in default rule.
+Page masters, general counters and leaders remain deferred. Custom footnote
+separator content is not wired in, and `section` footnote reset behaves as
+continuous numbering. See [paged media](paged-media.md#1-the-t-directives) for the
+current directive table and [pagination limits](paged-media.md#documented-pagination-limitations).

@@ -1,189 +1,74 @@
-# JS / React / WASM API
+# JavaScript, WASM and authoring APIs
 
-turbo-html2pdf ships four JS-facing surfaces:
+Node and WASM compile a template into a reusable `Program`, then render it
+with data. React and template packages author strings for that engine. See
+[features](features.md) for runtime support and [paged media](paged-media.md)
+for directive limits.
 
-- **`turbo-html2pdf`** — the Node native binding (`compile`/`render` → PDF
-  `Buffer`).
-- **`turbo-html2pdf-wasm`** — the WebAssembly binding (same pipeline in the browser).
-- **`turbo-html2pdf-react`** — author templates as React components.
-- **`turbo-html2pdf-template`** — author templates with plain functions (no React).
-
-The model is the same everywhere: a **template** (markup + Jinja +
-[`t:` directives](paged-media.md)) is compiled once into a `Program`, then
-rendered against **data** + **CSS** + **fonts** to a PDF. The two frontends
-(`react`, `template`) only *produce the template source string*; the `napi`/`wasm`
-bindings *run it*.
-
-> **Warm-start note.** Two reusable handles: `Program` (**compile once, render
-> many**) and `Fonts` (**parse fonts once, reuse across renders**). Build both at
-> server startup and reuse them per request — fonts are then never re-parsed.
-> `Fonts.load(buffers)` returns the handle; pass it as the second argument to
-> `program.render(opts, fonts)` (NAPI) or to `program.renderWithFonts(args, fonts)`
-> (WASM). Omit it to fall back to per-call `RenderOptions.fonts`.
-
----
-
-## 1. `turbo-html2pdf` (Node)
+## 1. Node: `turbo-html2pdf`
 
 ```js
-const { compile, render, TurboPdfError } = require('turbo-html2pdf')
-const fs = require('node:fs')
+const { compile, Fonts, appendPdf, stamp } = require('turbo-html2pdf')
+const { readFileSync, writeFileSync } = require('node:fs')
 
-const { Fonts } = require('turbo-html2pdf')
-const font = fs.readFileSync('Go-Regular.ttf')
-
-// Warm both handles ONCE at startup, reuse them per request.
-const program = compile('<h1>{{ title }}</h1><p>{{ body }}</p>')
-const fonts = Fonts.load([font])   // parse fonts once
-
-const { pdf, diagnostics, pageCount } = program.render({
-  data: { title: 'Hello', body: 'World' },
-  css: '@page { size: A4; margin: 20px } h1 { font-size: 24px }',
-  meta: { title: 'My Doc', author: 'Me' },
-  now: 0,                 // pin the now() clock for reproducible output
-}, fonts)                 // <- reuse the prebuilt font handle
-
-fs.writeFileSync('out.pdf', pdf)   // pdf starts with %PDF-1.7
+const program = compile('<h1>{{ title }}</h1><img src="logo">', {
+  partials: { footer: '<p>Footer</p>' },
+  missingPolicy: 'strict',
+})
+const fonts = Fonts.load([{ data: readFileSync('Go-Regular.ttf'), family: 'Go' }])
+const { pdf, pageCount, diagnostics } = program.render({
+  data: { title: 'Hello' },
+  css: 'h1 { font-family: Go }',
+  images: [{ name: 'logo', data: readFileSync('logo.png') }],
+  now: 0,
+}, fonts)
+writeFileSync('out.pdf', pdf)
 ```
 
-### Surface (`crates/turbo-pdf-napi/index.d.ts`)
+`compile(templateHtml, opts?)` accepts `partials`, `missingPolicy`
+(`strict`, `empty` or `lenient`) and `includeMaxDepth`. `render(templateHtml,
+opts?, fonts?)` is the one-shot version. `Program.render(opts?, fonts?)`
+returns `{ pdf: Buffer, diagnostics, pageCount }`; `hasHeader()` and
+`hasFooter()` report declared running regions. A reusable `Fonts` handle takes
+`{ data: Buffer, family, weight?, italic? }` faces, as does per-render `fonts`.
+Without supplied fonts the Node addon uses bundled defaults.
 
-```ts
-function compile(templateHtml: string, opts?: unknown): Program  // opts reserved, currently ignored
-function render(templateHtml: string, opts?: RenderOptions, fonts?: Fonts): RenderResult  // one-shot
+Render options include `data`, `css`, named `images`, `meta`, `watermark`,
+`now`, `pdfA`, `pdfUa`, `lang`, `cmyk`, `encryption`, and `appendPdfs`.
+`appendPdf(base, extras)` merges PDFs separately; `stamp(pdf, opts)` overlays
+text on an existing PDF. The SVG package has the same API with SVG images
+turned on. The complete contract, including `Encryption`, `StampOptions`,
+diagnostics and `TurboPdfError`, is in [index.d.ts](../crates/turbo-pdf-napi/index.d.ts).
+Fatal faults throw `TurboPdfError`; non-fatal lints are returned in diagnostics.
+Body template keys come from `data` at the top level; running regions receive
+them under `data` alongside the `page` object.
 
-class Fonts {
-  static load(fonts: Buffer[]): Fonts   // parse fonts once; reuse across renders
-}
+## 2. Browser: `turbo-html2pdf-wasm` and `turbo-html2pdf-wasm-fonts`
 
-interface Program {
-  render(opts?: RenderOptions, fonts?: Fonts): RenderResult   // throws TurboPdfError on a fatal fault
-  hasHeader(): boolean   // source declared <t:running-header>
-  hasFooter(): boolean   // source declared <t:running-footer>
-}
+The lean package needs caller font bytes. The fonts package embeds the defaults:
 
-interface RenderOptions {
-  data?: unknown      // interpolated into the body
-  css?: string        // author CSS; also supplies @page geometry
-  fonts?: Buffer[]    // extra OpenType/TrueType bytes; the default sans/serif/mono fonts are bundled
-  images?: Buffer[]   // raster images (PNG/JPEG) referenced by name
-  meta?: DocMeta
-  now?: number        // pins now() (Unix seconds) for determinism
+```js
+import init, { compile } from 'turbo-html2pdf-wasm-fonts'
 
-  // --- per-render output toggles (all off by default → deterministic plain RGB) ---
-  pdfA?: boolean      // PDF/A-2b archival (sRGB OutputIntent + XMP)
-  pdfUa?: boolean     // PDF/UA-1 tagged / accessible (StructTreeRoot + marked content + ToUnicode)
-  cmyk?: boolean      // DeviceCMYK output for print
-  encrypt?: { userPassword?: string; ownerPassword?: string }  // AES-256 (V5/R6, AESV3); non-deterministic
-  append?: Buffer     // glue an existing PDF after the rendered pages
-  watermark?: { text: string; color?: string; opacity?: number; angle?: number }
-              | { image: string; tiled?: boolean; opacity?: number }
-}
-
-interface RenderResult {
-  pdf: Buffer
-  diagnostics: Diagnostic[]   // non-fatal lints, never thrown
-  pageCount: number
-}
-
-interface DocMeta {
-  title?: string; author?: string; subject?: string; keywords?: string
-  creationDate?: number   // Unix seconds; omit for the reproducible sentinel date
-}
-
-interface Diagnostic { code: string; message: string; line: number; col: number }
-
-class TurboPdfError extends Error {
-  name: 'TurboPdfError'
-  code: string    // e.g. "TemplateSyntax", "UndefinedValue"
-  span: { line: number; col: number; byteOffset: number }
-}
+await init()
+const program = compile('<h1>{{ title }}</h1>')
+const { pdf, pageCount, diagnostics } = program.render({ data: { title: 'Hello' } })
+// pdf is a Uint8Array
 ```
 
-**Data access:** body data is referenced at the top level — `{{ title }}`, not
-`{{ data.title }}`. (Inside a running header/footer region it is nested under
-`data`; see [paged-media.md](paged-media.md#the-per-page-context).)
+The generated default initializer loads the WASM module. `compile` takes the
+same compile options as Node. `Program.render(args)` accepts font objects with
+`Uint8Array` data, named images `{ name, data: Uint8Array }`, metadata,
+watermarks, `now`, `pdfA`, `pdfUa`, `lang`, `cmyk`, `encryption` and
+`appendPdfs`. `Fonts.load(faces)` and `program.renderWithFonts(args, fonts)`
+reuse parsed fonts. `appendPdf(base, extras)` merges existing PDFs. WASM does
+not expose Node's post-render `stamp`; its standard builds omit SVG.
 
-**Errors vs diagnostics:** fatal compile/render faults **throw** `TurboPdfError`
-(with `.code` and `.span`); non-fatal lints (`"NotdefGlyph"`, `"RegionOverflow"`,
-`"UnsupportedCss"`, …) come back in `result.diagnostics` and are never thrown.
-
-> `Program.toBytes()` / `fromBytes()` (serialize a compiled program) are deferred
-> — not on the current surface.
-
----
-
-## 2. `turbo-html2pdf-wasm` (browser)
-
-Same pipeline, async-initialized. The JS API is `wasm-bindgen`-generated from the
-Rust `#[wasm_bindgen]` exports (`crates/turbo-pdf-wasm/src/`):
-
-```ts
-function init(): void          // optional async initializer (installs the panic hook seam)
-function compile(templateHtml: string, opts?: JsCompileOptions): Program
-
-class Fonts {
-  static load(fonts: JsFont[]): Fonts   // parse fonts once; reuse across renders
-}
-
-interface Program {
-  render(args?: JsRenderArgs): RenderOutcome                    // inline fonts from args
-  renderWithFonts(args: JsRenderArgs, fonts: Fonts): RenderOutcome  // reuse a prebuilt handle
-  hasHeader(): boolean
-  hasFooter(): boolean
-}
-```
-
-```ts
-interface JsCompileOptions {
-  partials?: Record<string, string>
-  missingPolicy?: 'empty' | 'lenient' | 'strict'   // unknown → strict
-  includeMaxDepth?: number
-}
-
-interface JsRenderArgs {
-  data?: unknown
-  css?: string
-  fonts?: Array<{                 // richer than NAPI: objects, not bare bytes
-    data: Uint8Array              // .ttf / .otf bytes
-    family: string
-    weight?: number               // default 400
-    italic?: boolean              // default false
-  }>
-  images?: Uint8Array[]           // accepted but NOT embedded (Phase 9b no-op)
-  meta?: DocMeta                  // creationDate = Unix seconds
-  now?: number                    // Unix seconds; omit → sentinel date 2000-01-01T00:00:00Z
-}
-
-interface RenderOutcome {
-  pdf: Uint8Array
-  diagnostics: Array<{ code: string; message: string; span: { line: number; col: number; byteOffset: number } }>
-  pageCount: number
-}
-```
-
-### Differences from NAPI
-
-- **Fonts:** WASM fonts are objects `{ data, family, weight?, italic? }`; NAPI
-  fonts are bare `Buffer[]` with no metadata.
-- **Warm-start handle:** both expose a `Fonts` handle (`Fonts.load(...)`), but
-  NAPI threads it as the 2nd arg to `render(opts, fonts)` while WASM uses a
-  dedicated `program.renderWithFonts(args, fonts)`.
-- **Bytes:** WASM uses `Uint8Array`; NAPI uses `Buffer`.
-- **Compile options:** WASM `compile` honors `partials` / `missingPolicy` /
-  `includeMaxDepth`; NAPI `compile` opts are reserved/ignored.
-- **Errors:** WASM **rejects** with a structured `{ code, message, span }`; NAPI
-  **throws** a typed `TurboPdfError`.
-- WASM has `init()`; NAPI has no initializer.
-- WASM has **no** one-shot `render(templateHtml, opts)` — use
-  `compile(...).render(...)`. NAPI has both.
-- WASM defaults the clock to the sentinel date `2000-01-01T00:00:00Z` when `now`
-  is omitted; NAPI passes `now` straight through.
-
-The warm-start pattern is the same: `const p = compile(tpl); p.render({...})`
-repeatedly.
-
----
+Node returns a `Buffer`, while WASM returns a `Uint8Array`. WASM diagnostics
+contain `{ code, message, span }`; Node diagnostics use `{ code, message, line,
+col }`. Fatal WASM errors are structured `{ code, message, span }` exceptions.
+The WASM binding uses a fixed render clock when `now` is omitted; Node leaves
+it unset. See [deployment](deployment.md) for Bun and the two WASM builds.
 
 ## 3. `turbo-html2pdf-react`
 
@@ -240,10 +125,11 @@ default (`trim: false` to keep surrounding whitespace).
 | `Running` | `name; as?; policy?` | a host element (default `<span>`) with a `t:running="NAME"` **attribute** (this one emits an attribute, not a `t:` element) |
 
 These emit the markup 1:1 — but remember that only the directives marked
-**implemented** in [paged-media.md](paged-media.md#the-t-directives) actually do
-anything at render time. `Footnote`, `RunningHeader`/`RunningFooter`, and
-`Page`/`Pages` are the implemented set; `PageMaster`, `Region`, `Variant`,
-`UseMaster`, `Counter`, `Leader`, `Anchor`, `Endnote`, `Endnotes` are deferred.
+**implemented** in [paged-media.md](paged-media.md#1-the-t-directives) actually do
+anything at render time. Running regions, footnotes, page numbers, anchors and endnotes are implemented
+in the standard bindings. `PageMaster`, `Region`, `Variant`, `UseMaster`,
+`Counter` and `Leader` are deferred; custom footnote separator content is not
+wired in. Rust callers enable `xref` and `endnotes` for anchors and endnotes.
 
 ---
 
@@ -286,3 +172,52 @@ compileTemplate(...children)      // join + trim → the source string
 
 Note: `running` here takes `tag?` (the React component takes `as?`). Author plain
 text is *not* auto-escaped in this frontend, so you escape it yourself.
+
+## 5. Python: `turbo-html2pdf`
+
+```python
+import turbo_html2pdf as pdf
+
+program = pdf.compile('<h1>{{ title }}</h1>')
+content, diagnostics, page_count = program.render_full(
+    data={'title': 'Hello'}, pdf_ua=True, lang='en-US'
+)
+with open('out.pdf', 'wb') as output:
+    output.write(content)
+```
+
+`render` returns PDF `bytes`; `render_full` also returns diagnostics and the
+page count. `Fonts.load` accepts raw font bytes and assigns `font0`, `font1`,
+and so on as family names. Python exposes `pdf_a`, `pdf_ua`, `lang`, `cmyk`,
+`encryption`, `append_pdfs` and the separate `append_pdf` function. Its
+`images` argument and `compile` options are currently ignored. It does not
+expose Node's `stamp`. See the [Python README](../crates/turbo-pdf-py/README.md).
+
+## 6. MCP: `turbo-html2pdf-mcp`
+
+The native binary speaks MCP over stdio. Its tools are `render`, `append_pdf`,
+and `check_template`. For example, a `tools/call` request can use:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "tools/call",
+  "params": {
+    "name": "render",
+    "arguments": {
+      "templateHtml": "<h1>{{ title }}</h1>",
+      "data": { "title": "Hello" },
+      "pdfUa": true,
+      "lang": "en-US"
+    }
+  }
+}
+```
+
+`render` accepts CSS, metadata, watermarks, conformance and encryption options,
+partials and named fonts/images. Binary inputs use `{ path }` or `{ dataBase64 }`.
+Without `out` the result contains a base64 PDF; `out` writes a file instead.
+The standard MCP build has bundled fonts and omits SVG; its Rust crate has an
+optional `svg` feature. See the [tool schemas](../crates/turbo-html2pdf-mcp/src/lib.rs)
+for the exact argument shapes.

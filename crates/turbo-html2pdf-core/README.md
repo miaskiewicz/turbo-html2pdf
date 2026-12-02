@@ -3,13 +3,14 @@
 The native **HTML/CSS + Jinja → PDF** engine behind
 [turbo-html2pdf](https://github.com/miaskiewicz/turbo-html2pdf) — a from-scratch
 document engine: templating → HTML/CSS layout → automatic pagination → PDF 1.7.
-No headless browser, no Chromium, deterministic byte-for-byte output.
+No headless browser or Chromium. Output is deterministic for the same inputs,
+except when encryption is enabled.
 
 This is the pure-Rust core crate, for in-process Rust consumers. The Node
 (N-API), Python (PyO3), browser (WASM), and MCP-server surfaces are thin shims
 over it — see the [repo](https://github.com/miaskiewicz/turbo-html2pdf) for those.
-Version 0.8.3 pins its shared DOM and layout dependencies to the published
-`turbo-dom = "=0.8.3"` and `turbo-dom-layout = "=0.8.3"` crates.
+Version 0.8.8 uses the published `turbo-dom` and `turbo-dom-layout`
+0.8.8 crates with exact version requirements.
 
 ```rust
 use turbo_html2pdf_core::{
@@ -64,7 +65,7 @@ layout tests and their Chrome control fixtures (referenced below as
 Default = `bundled-fonts` (embeds Inter/Roboto, Liberation Serif/PT Serif,
 Fira Code/IBM Plex Mono so documents render with no caller fonts). Opt-in:
 `endnotes`, `xref`, `print-color`, `pdf-a`, `pdf-ua`, `append`, `encrypt`,
-`svg`. `bundled-fonts`, `svg` and `perf` forward to turbo-dom-layout; `xref` and
+`svg`, `stamp`, `perf`. `bundled-fonts`, `svg` and `perf` forward to turbo-dom-layout; `xref` and
 `print-color` set turbo-dom-layout's runtime options, and `pdf-ua`/`xref` derive the
 fragment semantics after layout. See the repo for the full specification.
 

@@ -10,7 +10,7 @@ encryption; Node's post-render `stamp` API is not exposed by this binding.
 import turbo_html2pdf as t
 
 # Compile once, render many times.
-prog = t.compile("<p>Hello {{ data.name }}</p>")
+prog = t.compile("<p>Hello {{ name }}</p>")
 pdf = prog.render(data={"name": "world"})       # -> bytes, starts with b"%PDF"
 
 # Warm fonts once, reuse the handle across renders.
@@ -22,7 +22,7 @@ pdf = prog.render(
 )
 
 # One-shot: compile + render in a single call.
-pdf = t.render("<p>{{ data.x }}</p>", data={"x": 1})
+pdf = t.render("<p>{{ x }}</p>", data={"x": 1})
 
 # Inspect non-fatal lints + page count.
 pdf, diagnostics, page_count = prog.render_full(data={"name": "world"})
@@ -37,11 +37,17 @@ Non-fatal lints are returned by `render_full`, never raised.
 | Surface | Signature |
 | --- | --- |
 | `compile(template_html, opts=None)` | `-> Program` |
-| `Program.render(data=None, css="", fonts=None, images=None, meta=None, now=None)` | `-> bytes` |
+| `Program.render(data=None, css="", fonts=None, images=None, meta=None, now=None, pdf_a=False, pdf_ua=False, lang=None, cmyk=False, encryption=None, append_pdfs=None)` | `-> bytes` |
 | `Program.render_full(...)` | `-> (bytes, list[dict], int)` |
 | `Program.has_header()` / `Program.has_footer()` | `-> bool` |
 | `render(template_html, ...)` | one-shot `-> bytes` |
 | `Fonts.load([bytes, ...])` | warm registry `-> Fonts` |
+| `append_pdf(base, extras)` | merge PDFs `-> bytes` |
+
+`images` is accepted but currently ignored by the Python binding. Use Node,
+WASM or MCP for named raster images. The `stamp` API is Node-only. Python's
+`compile` accepts an `opts` argument but currently ignores it; Node, WASM and
+MCP support compile options such as partials and missing-value policy.
 
 ## Building from source
 

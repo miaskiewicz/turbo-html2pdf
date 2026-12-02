@@ -20,6 +20,10 @@ while a `[patch]` section or a git source in `Cargo.lock` remains, or when the
 workspace, Cargo.lock, napi/react/template `package.json`, `pyproject.toml` or mcp's
 core pin disagree with the tag.
 
+The v0.8.8 release uses exact `=0.8.8` registry requirements for both
+`turbo-dom` and `turbo-dom-layout`. Its initial Git acceptance cohort is recorded
+separately in [the candidate notes](docs/RELEASE-0.8.8.md).
+
 The npm packages `turbo-html2pdf` and `turbo-html2pdf-svg` ship
 `assets/fonts/Go-Regular.ttf`, which is not tracked (no vendored font copy): the
 publish jobs run `node scripts/package-notices.mjs --pack` (fails on a stale tracked
@@ -72,36 +76,27 @@ authorization. Merging an ordinary PR does not publish a version.
    Resolve the final merge SHA from GitHub; verify its two parents and exact tree
    against the green release head. Recheck all open PRs and registry versions.
 
-## Pre-tag: drop the pre-publish patch
+## Pre-tag: switch to published turbo-dom crates
 
-Once the matching dependencies are published, remove the temporary patch and
-keep the exact registry requirements. Verify the v0.8.7 candidate before tagging:
+Wait until the producer confirms publication. Check both the `turbo-dom` and
+`turbo-dom-layout` 0.8.8 index entries are present and not yanked. Compare the
+published source and assets with the accepted cohort; record differences and
+rerun affected controls. The current Git commit still declares version 0.8.7,
+so do not use it as evidence that the final 0.8.8 registry sources are identical.
 
-```sh
-# 1. turbo-dom-layout 0.8.7 and turbo-dom 0.8.7 must be on crates.io.
-for c in turbo-dom turbo-dom-layout; do
-  curl -fsSL "https://index.crates.io/tu/rb/$c" |
-    jq -e -s 'any(.[]; .vers == "0.8.7" and .yanked == false)' >/dev/null || exit 1
-  echo "$c 0.8.7 ok"
-done
-# 2. Delete the `[patch.crates-io]` section (and its comment) from the root Cargo.toml.
-# 3. Re-lock ONLY those two crates from crates.io (no unrelated lockfile churn).
-cargo update -p turbo-dom-layout -p turbo-dom
-git diff --stat Cargo.lock                    # only the two entries (source + checksum)
-! grep -n 'source = "git+' Cargo.lock         # no git sources left
-# 4. Guards and gates against the registry crates.
-sh scripts/release-guard.sh v0.8.7 && sh scripts/release-guard.sh pyv0.8.7
-cargo test --workspace
-cargo package -p turbo-html2pdf-core --locked # full verify now that deps are published
-node scripts/package-notices.mjs --check      # notices built from the registry crate
-node scripts/package-notices.mjs --pack && (cd crates/turbo-pdf-napi && npm pack --dry-run)
-# 5. Commit ("release: drop the turbo-dom pre-publish patch"), push, wait for green CI.
-```
+Then update both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
+(including the layout dev-dependency) to `=0.8.8`, remove the root Git patch,
+and update the lockfile. Check `cargo metadata --locked` for one coherent DOM
+family and verify no Git sources remain. Run both `release-guard.sh v0.8.8` and
+`release-guard.sh pyv0.8.8`, the full gates and
+`cargo package -p turbo-html2pdf-core --locked`. Check package notices and npm
+pack contents against the registry dependency. Preserve the earlier acceptance
+receipt under its original SHA; do not relabel it as the final registry test.
 
-Then merge with a merge commit and tag that merge SHA (next section):
-`git tag -a v0.8.7 "$RELEASE_SHA" -m "Release v0.8.7"` and
-`git tag -a pyv0.8.7 "$RELEASE_SHA" -m "Python release v0.8.7"`, then
-`git push origin v0.8.7 pyv0.8.7`.
+Commit and push the final repin, open the release PR when authorized, and wait
+for all required checks on its exact head. After a merge commit, verify its tree
+against the tested head. Only then create `v0.8.8` and `pyv0.8.8` on that same
+merge SHA and push the tags when publication is authorized.
 
 ## Optional Amazon Linux 2023 artifacts
 
@@ -111,7 +106,7 @@ addons with the native GNU linker in pinned AL2023 images on x64 and arm64.
 Each upload requires an ELF audit for glibc 2.34 and PDF rendering in the
 corresponding official Lambda Node.js 22 image. The workflow uploads separate
 Actions artifacts with version, source and checksum receipts. See the
-[deployment instructions](README.md#amazon-linux-2023-and-aws-lambda).
+[deployment instructions](docs/deployment.md#amazon-linux-2023-and-aws-lambda).
 
 ## Tag, monitor and verify
 

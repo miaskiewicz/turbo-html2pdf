@@ -5,7 +5,7 @@ many times as needed; or use the one-shot :func:`render` to do both at once.
 
     import turbo_html2pdf as t
 
-    prog = t.compile("<p>Hello {{ data.name }}</p>")
+    prog = t.compile("<p>Hello {{ name }}</p>")
     pdf = prog.render(data={"name": "world"})   # -> bytes, starts with b"%PDF"
 
 Warm the fonts once and reuse the handle across renders:
