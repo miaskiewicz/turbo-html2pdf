@@ -15,7 +15,10 @@ published 0.8.9 crates per [PUBLISHING.md](PUBLISHING.md) before tagging.
 - Move to `turbo-dom` and `turbo-dom-layout` 0.8.9. The layout text-shaping cache
   now hands out `Arc<[ShapedGlyph]>` (a refcount bump) instead of deep-cloning the
   glyph vector on every cache hit (turbo-dom #607) — an allocation reduction on
-  the hottest text path. PDF output is byte-identical.
+  the hottest text path. PDF output is byte-identical. An isolated pre/post-#607
+  A/B shows a modest shaping win that scales with cache-hit volume: ~5–6% faster
+  on prose-heavy renders (legal, mixed), tapering to ~1–2% on short-text tables
+  and within noise on tiny docs.
 - Adapt two call sites to the `Arc<[ShapedGlyph]>` shape API: watermark glyph
   emission (`src/emit/watermark.rs`) and a text-emit test.
 

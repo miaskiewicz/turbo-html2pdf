@@ -32,10 +32,14 @@ Against the 0.8.9 crates (local worktree patch), on macOS arm64:
 - PDF fixture/snapshot tests pass unchanged — output byte-identical.
 - The release napi addon was rebuilt against the 0.8.9 tip (so it exercises the
   `Arc<[ShapedGlyph]>` shape cache) and the competitive harness runs against it.
-- Performance is competitive with the prior release and with draw-API engines;
-  final clean-host perf numbers are being captured on an unloaded machine and
-  are not baked into this note. Perf is directional, not a precise claim — the
-  measured split is ~80–96% layout, so engine timing tracks the layout crate.
+- #607 isolated (pre/post A/B, two addons from identical turbo-html2pdf code,
+  only the turbo-dom-layout rev differing): a modest shaping win that scales with
+  how much shaped text is re-fetched from the cache — ~5–6% faster on prose-heavy
+  renders (legal, mixed), ~1–2% on short-text tables (report-100), within noise
+  on tiny docs (invoice). Directional, not publication-tight (measured on a
+  loaded host, ±1–2%); the ranking is stable across rounds. This is a
+  single-digit-% shaping gain, not a step-change — most render time is layout
+  (~80–96% of the pipeline), so engine timing tracks the layout crate.
 
 Full strict gates (fmt, Clippy `-D warnings`, complexity, 100% coverage, binding
 conformance, packaging) must pass on the final release head; see
