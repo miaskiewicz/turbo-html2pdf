@@ -22,7 +22,8 @@
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use turbo_html2pdf_core::style::TokenSet;
 use turbo_html2pdf_core::{
-    build_cascade, compile, layout, CompileOptions, Diagnostics, FontRegistry,
+    build_cascade, compile, emit_pdf_with_images, layout, render_pages, CompileOptions,
+    Diagnostics, EmitOptions, FontRegistry, NoImages, RenderInputs,
 };
 
 #[path = "fixtures.rs"]
@@ -121,11 +122,73 @@ fn bench_cold_single_run(c: &mut Criterion) {
     group.finish();
 }
 
+/// emit-only: given prebuilt `Page`s (render_pages already run), measure just
+/// the PDF emitter in THIS crate — the part addressable without turbo-dom-layout.
+fn bench_emit(c: &mut Criterion) {
+    let registry: FontRegistry = fixtures::registry();
+    let mut group = c.benchmark_group("emit");
+    for fx in fixtures::all() {
+        let (program, _) = compile(&fx.template, &CompileOptions::default()).expect("compile");
+        let cascade = build_cascade("", "", TokenSet::default());
+        let mut diags = Diagnostics::default();
+        let inputs = RenderInputs {
+            program: &program,
+            data: &fx.data,
+            cascade: &cascade,
+            at_rules: &[],
+            fonts: &registry,
+            images: &NoImages,
+            now: NOW,
+        };
+        let pages = render_pages(&inputs, &mut diags).expect("render_pages");
+        let opts = EmitOptions::default();
+        group.bench_with_input(BenchmarkId::from_parameter(fx.name), &pages, |b, pages| {
+            b.iter(|| {
+                let pdf = emit_pdf_with_images(std::hint::black_box(pages), &opts, &NoImages);
+                std::hint::black_box(pdf);
+            });
+        });
+    }
+    group.finish();
+}
+
+/// Full end-to-end to PDF bytes (warm): compile precomputed, fonts prebuilt,
+/// then render_pages + emit per iteration — mirrors the competitive warm path.
+fn bench_full_to_pdf(c: &mut Criterion) {
+    let registry: FontRegistry = fixtures::registry();
+    let mut group = c.benchmark_group("full_to_pdf");
+    for fx in fixtures::all() {
+        let (program, _) = compile(&fx.template, &CompileOptions::default()).expect("compile");
+        let cascade = build_cascade("", "", TokenSet::default());
+        let opts = EmitOptions::default();
+        group.bench_with_input(BenchmarkId::from_parameter(fx.name), &fx, |b, fx| {
+            b.iter(|| {
+                let mut diags = Diagnostics::default();
+                let inputs = RenderInputs {
+                    program: &program,
+                    data: &fx.data,
+                    cascade: &cascade,
+                    at_rules: &[],
+                    fonts: &registry,
+                    images: &NoImages,
+                    now: NOW,
+                };
+                let pages = render_pages(&inputs, &mut diags).expect("render_pages");
+                let pdf = emit_pdf_with_images(&pages, &opts, &NoImages);
+                std::hint::black_box(pdf);
+            });
+        });
+    }
+    group.finish();
+}
+
 criterion_group!(
     benches,
     bench_compile,
     bench_render_nodes,
     bench_compile_to_galley,
-    bench_cold_single_run
+    bench_cold_single_run,
+    bench_emit,
+    bench_full_to_pdf
 );
 criterion_main!(benches);
