@@ -9,7 +9,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.8.8"
+version = "0.8.9"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/miaskiewicz/turbo-html2pdf"
@@ -31,3 +31,10 @@ wasm-bindgen = "0.2"
 opt-level = 3
 lto = "thin"
 codegen-units = 1
+
+# Frozen turbo-dom acceptance cohort; remove before publishing.
+# 0.8.9 is not yet on crates.io — this is the RC on turbo-dom release/0.8.9,
+# checked out locally for downstream validation.
+[patch.crates-io]
+turbo-dom = { path = "/Users/grzegorz/github-flux/turbo-dom/.worktrees/release-089/crates/turbo-dom" }
+turbo-dom-layout = { path = "/Users/grzegorz/github-flux/turbo-dom/.worktrees/release-089/crates/turbo-dom-layout" }
