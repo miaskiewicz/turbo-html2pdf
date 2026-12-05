@@ -4,7 +4,7 @@ All notable changes to turbo-html2pdf are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer. The npm,
 PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`).
 
-## [0.8.9] — 2026-12-04
+## [0.8.9] — 2026-12-05
 
 Release candidate. Validated against the `turbo-dom` and `turbo-dom-layout` 0.8.9
 crates (held for downstream validation; not yet on crates.io). Repin to the

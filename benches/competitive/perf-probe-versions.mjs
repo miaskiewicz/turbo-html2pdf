@@ -11,8 +11,10 @@ import { bodyHtml, layoutCss } from "./src/workloads/html.ts";
 import { summarize } from "./src/runner/stats.ts";
 
 const require = createRequire(import.meta.url);
-const A_PATH = process.env.TH2P_A ?? "/private/tmp/th2p-perf/crates/turbo-pdf-napi/turbo-pdf-napi.node";
-const B_PATH = process.env.TH2P_B ?? "/private/tmp/th2p-release-089/crates/turbo-pdf-napi/turbo-pdf-napi.node";
+const A_PATH =
+  process.env.TH2P_A ?? "/private/tmp/th2p-perf/crates/turbo-pdf-napi/turbo-pdf-napi.node";
+const B_PATH =
+  process.env.TH2P_B ?? "/private/tmp/th2p-release-089/crates/turbo-pdf-napi/turbo-pdf-napi.node";
 const PATTERN = "ABBABAAB";
 const REPS = Number(process.env.REPS ?? 25);
 const WARMUP = Number(process.env.WARMUP ?? 15);
@@ -44,8 +46,12 @@ function engine(path) {
 }
 
 function interleaved(a, b, id) {
-  for (let i = 0; i < WARMUP; i++) { a.warm(id); b.warm(id); }
-  const sa = [], sb = [];
+  for (let i = 0; i < WARMUP; i++) {
+    a.warm(id);
+    b.warm(id);
+  }
+  const sa = [],
+    sb = [];
   for (let r = 0; r < REPS; r++) {
     for (const ch of PATTERN) (ch === "A" ? sa : sb).push((ch === "A" ? a : b).warm(id).ms);
   }
@@ -58,7 +64,9 @@ console.log(`A = v${a.version} (${A_PATH})`);
 console.log(`B = v${b.version} (${B_PATH})`);
 for (let round = 1; round <= Number(process.env.ROUNDS ?? 2); round++) {
   console.log(`\n=== round ${round} (REPS=${REPS}, ${REPS * 4}/engine, WARMUP=${WARMUP}) ===`);
-  console.log(`workload    | ${a.version} min | ${b.version} min | min Δ | ${a.version} p50 | ${b.version} p50 | p50 Δ`);
+  console.log(
+    `workload    | ${a.version} min | ${b.version} min | min Δ | ${a.version} p50 | ${b.version} p50 | p50 Δ`,
+  );
   for (const id of IDS) {
     const { a: ra, b: rb } = interleaved(a, b, id);
     const md = (((rb.min - ra.min) / ra.min) * 100).toFixed(1);

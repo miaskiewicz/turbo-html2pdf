@@ -32,7 +32,9 @@ async function interleaved(a, b, w) {
 
 const turbo = new TurboPdfAdapter();
 const jspdf = new JspdfAdapter();
-console.log(`detect turbo: ${(await turbo.detect()).version}  jspdf: ${(await jspdf.detect()).version}`);
+console.log(
+  `detect turbo: ${(await turbo.detect()).version}  jspdf: ${(await jspdf.detect()).version}`,
+);
 
 async function oneRound(round) {
   console.log(`\n=== round ${round} (REPS=${REPS}, ${REPS * 4}/engine, WARMUP=${WARMUP}) ===`);
