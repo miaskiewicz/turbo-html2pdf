@@ -1938,9 +1938,9 @@ dependencies = [
 
 [[package]]
 name = "turbo-dom"
-version = "0.8.8"
+version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d91fbadd4c82a19bfe8721e8431c5229210c4f15f138eae37237ee80406f954"
+checksum = "1076cb0badc999a17b58cd34d22d220d0b44b5255a1bca1ebeb10174f1f4571e"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -1954,9 +1954,9 @@ dependencies = [
 
 [[package]]
 name = "turbo-dom-layout"
-version = "0.8.8"
+version = "0.8.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff1a33c1da02c3041344e99c95f830f914fff74145434ae236eb094cdab14667"
+checksum = "f1f2f1a0b9f94f41214d598a9eed422b31c1294c6fd5e90e6cb723b931dc2cee"
 dependencies = [
  "core-foundation",
  "core-text",
@@ -1975,7 +1975,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-html2pdf-core"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "aes",
  "cbc",
@@ -1999,7 +1999,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-html2pdf-mcp"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "serde",
  "serde_json",
@@ -2008,7 +2008,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-napi"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "napi",
  "napi-build",
@@ -2020,7 +2020,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-py"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "pyo3",
  "pythonize",
@@ -2030,7 +2030,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-wasm"
-version = "0.8.8"
+version = "0.8.9"
 dependencies = [
  "getrandom 0.2.17",
  "getrandom 0.3.4",

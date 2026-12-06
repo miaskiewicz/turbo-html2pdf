@@ -24,6 +24,11 @@ The v0.8.8 release uses exact `=0.8.8` registry requirements for both
 `turbo-dom` and `turbo-dom-layout`. Its initial Git acceptance cohort is recorded
 separately in [the candidate notes](docs/RELEASE-0.8.8.md).
 
+The v0.8.9 release likewise targets exact `=0.8.9` requirements for both crates.
+They are not yet published; the workspace pins them through a `[patch.crates-io]`
+pointing at the local 0.8.9 worktree, and the acceptance notes are in
+[the 0.8.9 candidate notes](docs/RELEASE-0.8.9.md).
+
 The npm packages `turbo-html2pdf` and `turbo-html2pdf-svg` ship
 `assets/fonts/Go-Regular.ttf`, which is not tracked (no vendored font copy): the
 publish jobs run `node scripts/package-notices.mjs --pack` (fails on a stale tracked
@@ -79,23 +84,25 @@ authorization. Merging an ordinary PR does not publish a version.
 ## Pre-tag: switch to published turbo-dom crates
 
 Wait until the producer confirms publication. Check both the `turbo-dom` and
-`turbo-dom-layout` 0.8.8 index entries are present and not yanked. Compare the
+`turbo-dom-layout` 0.8.9 index entries are present and not yanked. Compare the
 published source and assets with the accepted cohort; record differences and
-rerun affected controls. The current Git commit still declares version 0.8.7,
-so do not use it as evidence that the final 0.8.8 registry sources are identical.
+rerun affected controls. The accepted cohort is the local 0.8.9 worktree reached
+through the `[patch.crates-io]`, not the registry, so do not treat it as evidence
+that the final 0.8.9 registry sources are byte-identical — compare the published
+crates.
 
 Then update both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
-(including the layout dev-dependency) to `=0.8.8`, remove the root Git patch,
+(including the layout dev-dependency) to `=0.8.9`, remove the root `[patch.crates-io]`,
 and update the lockfile. Check `cargo metadata --locked` for one coherent DOM
-family and verify no Git sources remain. Run both `release-guard.sh v0.8.8` and
-`release-guard.sh pyv0.8.8`, the full gates and
+family and verify no Git or path sources remain. Run both `release-guard.sh v0.8.9`
+and `release-guard.sh pyv0.8.9`, the full gates and
 `cargo package -p turbo-html2pdf-core --locked`. Check package notices and npm
 pack contents against the registry dependency. Preserve the earlier acceptance
 receipt under its original SHA; do not relabel it as the final registry test.
 
 Commit and push the final repin, open the release PR when authorized, and wait
 for all required checks on its exact head. After a merge commit, verify its tree
-against the tested head. Only then create `v0.8.8` and `pyv0.8.8` on that same
+against the tested head. Only then create `v0.8.9` and `pyv0.8.9` on that same
 merge SHA and push the tags when publication is authorized.
 
 ## Optional Amazon Linux 2023 artifacts

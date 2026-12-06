@@ -87,8 +87,8 @@ pnpm check
 CI also checks Rust feature variants, complexity, 100% line coverage and binding
 conformance. See [PUBLISHING.md](PUBLISHING.md) for the full gate.
 
-Version 0.8.8 uses the published `turbo-dom` and `turbo-dom-layout` 0.8.8
-crates. See the [release notes](docs/RELEASE-0.8.8.md) for validation details.
+Version 0.8.9 uses the `turbo-dom` and `turbo-dom-layout` 0.8.9 crates. See the
+[release notes](docs/RELEASE-0.8.9.md) for validation details.
 
 ## License
 

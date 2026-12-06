@@ -9,8 +9,8 @@ except when encryption is enabled.
 This is the pure-Rust core crate, for in-process Rust consumers. The Node
 (N-API), Python (PyO3), browser (WASM), and MCP-server surfaces are thin shims
 over it — see the [repo](https://github.com/miaskiewicz/turbo-html2pdf) for those.
-Version 0.8.8 uses the published `turbo-dom` and `turbo-dom-layout`
-0.8.8 crates with exact version requirements.
+Version 0.8.9 uses the `turbo-dom` and `turbo-dom-layout` 0.8.9 crates with
+exact version requirements.
 
 ```rust
 use turbo_html2pdf_core::{

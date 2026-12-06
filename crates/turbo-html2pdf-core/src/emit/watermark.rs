@@ -197,7 +197,7 @@ fn paint_text(
     );
     set_fill(content, text.color, cmyk);
     let mut pen = cx - advance / 2.0;
-    for glyph in &glyphs {
+    for glyph in glyphs.iter() {
         content.set_text_matrix([1.0, 0.0, 0.0, 1.0, pen, baseline]);
         let code = fonts.remap(face_index, glyph.glyph_id);
         content.show(pdf_writer::Str(&code.to_be_bytes()));
