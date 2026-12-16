@@ -1938,9 +1938,9 @@ dependencies = [
 
 [[package]]
 name = "turbo-dom"
-version = "0.8.8"
+version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d91fbadd4c82a19bfe8721e8431c5229210c4f15f138eae37237ee80406f954"
+checksum = "5eabb1eae7e02ebfcec08f4641800264a2590d5bd62d4e6cc336af25cfdf67b9"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -1950,22 +1950,26 @@ dependencies = [
  "smallvec",
  "smol_str",
  "unicode-bidi",
+ "xml",
 ]
 
 [[package]]
 name = "turbo-dom-layout"
-version = "0.8.8"
+version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff1a33c1da02c3041344e99c95f830f914fff74145434ae236eb094cdab14667"
+checksum = "51abe732ac2a9e28875743477b565e59078775d35f1e47396908713ce62835dd"
 dependencies = [
  "core-foundation",
  "core-text",
+ "cssparser",
  "encoding_rs",
  "jpeg-decoder",
+ "kurbo 0.11.3",
  "png 0.18.1",
  "resvg",
  "rustybuzz",
  "self_cell",
+ "svgtypes",
  "taffy",
  "thiserror",
  "turbo-dom",
@@ -2339,6 +2343,12 @@ dependencies = [
  "log",
  "read-fonts",
 ]
+
+[[package]]
+name = "xml"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
 
 [[package]]
 name = "xml5ever"
