@@ -8,10 +8,10 @@ package versions remain tag-stamped by the release workflow.
 ## Shared engine integration
 
 The prepared candidate selects actual verified producer Cargo archives at source
-`1729f26f9d1cd63c7d731d410ae258e7b4c21a42`. The producer package receipt verifies
+`4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`. The producer package receipt verifies
 normal Cargo package builds and package identities. Core and layout archive SHA256
-values are respectively `bd1dec0f97ba3422ccdbc895c21751dacfdef7a92281c86aaa26f53891a1747a`
-and `4d08b5e35656859032ba60d1fe65c11ff3608f7c9732066364dc8cd83164718a`.
+values are respectively `7644fd2639b8c8a47058f8f39177fcfa136099274a88bcff2131de5c92b3bba3`
+and `39ea7ab58f23cd2e84f3a2aa8b87b32e0ba127cfb48f67b4fc766f6efca7ae9b`.
 The local source replacement is build-only and must not enter the publication graph.
 A registry source string in Cargo.lock is not evidence that these exact artifacts
 have been published.
@@ -19,14 +19,18 @@ have been published.
 The producer keeps the public `FontFace::shape` and `shape_in` vector-return API;
 its internal cache reuse does not require a consumer API workaround. This change
 adopts the corrected shared engine rather than adding PDF-specific DOM shims.
-No new PDF API, feature gate or performance gain is claimed by this dependency bump.
+No new PDF API or feature gate is introduced. Shared layout now avoids repeated
+word splitting, style computation and text-width work. A final-candidate
+[ABBABAAB comparison](evidence/perf-0.8.11-jspdf.md) against jsPDF wins three of
+four warm cases; report remains slower and mixed cold is close. Results apply
+only to those four fixtures and the recorded machine.
 Existing HTML/CSS and PDF capability limits remain in the [feature guide](features.md).
 
 ## Local checks and remaining release gates
 
 The earlier full local gate cohort used producer source `8110270e7`; its test,
 coverage and binding receipts remain attributed to that graph. The selected final
-Rust pin `1729f26f9d1cd63c7d731d410ae258e7b4c21a42` passes an ordinary NAPI
+Rust pin `4ad6519a211d9ac2b7e0b31e2d207eead64fe99d` passes an ordinary NAPI
 release build against its exact verified local archives. This build includes the
 real core dependency, uses two Cargo jobs and makes no consumer code changes.
 No full suites, coverage, package gates or other binding builds were repeated.

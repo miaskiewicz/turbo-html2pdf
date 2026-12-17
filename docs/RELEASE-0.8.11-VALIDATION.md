@@ -1,32 +1,33 @@
 # 0.8.11 local validation receipts
 
-## Final Rust pin — build only
+## Final Rust pin and benchmark
 
-The current pin uses producer source
-`1729f26f9d1cd63c7d731d410ae258e7b4c21a42`, with exact verified local
-archives. The producer receipt SHA256 is
-`499f8f6ec509b6f7f1f93aa0396cb6d9c3c4b1c86538e9b434d871636b2a1c2b`.
-The ordinary NAPI release build (including its real core dependency) passes:
+The current pin uses exact verified producer source `4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`.
+Receipt SHA256: `9c1b4a6f540d20a2d322d26475796d32e32f8f530fc0546b6e648543db1a033c`. Four normal Cargo packages,
+all six archive hashes and focused producer checks passed separately.
+
+The ordinary NAPI release build includes the real core dependency and passes in
+86.2 seconds with two jobs, Rust1.98.0 and `RUSTFLAGS='-D warnings'`:
 
 ```sh
-CARGO_TARGET_DIR="$PWD/target/rc0811-8110270e7" CARGO_BUILD_JOBS=2 \
-RUSTFLAGS='-D warnings' cargo build --offline --locked --release --jobs 2 -p turbo-pdf-napi
+CARGO_TARGET_DIR="$PWD/target/rc0811-8110270e7" cargo build --offline --locked --release --jobs 2 -p turbo-pdf-napi
 ```
 
-The target belongs to this same checkout; its historical 811 directory name does
-not identify the new producer pin. Cargo rebuilt against the verified 1729 vendor.
-The build exits zero in 240.19 seconds. The actual addon SHA256 is
-`e2bf2f4c1fc9927c817eb4649edab8bb694e7408638f0e835a63ba902c3d740a`.
-Source input hashes match before and after the build. Exact archive hashes,
-configuration, log identity and preserved artifact paths are recorded in the
-[final-pin build receipt](evidence/release-0.8.11-final-pin-build.json).
+The historical target name does not identify the producer pin. The target belongs
+to this same checkout. Input hashes stayed fixed during the build. Addon SHA256:
+`b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059`. Exact commands, SDK/archive identities and paths are
+in the [build receipt](evidence/release-0.8.11-final-pin-build.json).
 
-This repin validation is build-only: no full suites, coverage, other binding
-builds, package gates or runtime addon tests were repeated. The earlier staged
-addon and package artifacts remain attributed to producer 811, and its earlier
-addon bytes are preserved before target reuse. This receipt does not establish
-final producer CI acceptance or registry publication. Earlier results below
-retain their original source.
+The actual final addon passed all render/content preflights and a quiet-slot
+`ABBABAAB` comparison against locked jsPDF2.5.2 + autotable3.8.4. All four docs
+ran warm/cold, with10warmups and20measured renders/cell/block; all1280samples
+were kept. Native wins invoice/legal/mixed warm and invoice/legal cold. Report
+remains slower; mixed cold is a near tie. See [times and limits](evidence/perf-0.8.11-jspdf.md).
+
+No full suites, consumer coverage, other binding builds or package gates were
+repeated for this repin. Earlier gates retain their original source. The prior
+[1729 build receipt](evidence/release-0.8.11-1729-build.json) and artifact remain
+saved. Local verification does not establish full producer CI or registry publication.
 
 ## Earlier full local gates — producer 8110270e7
 

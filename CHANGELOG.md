@@ -9,7 +9,7 @@ PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`
 ### Changed
 
 - Adopt exact turbo-dom and turbo-dom-layout 0.8.11 requirements using verified
-  local producer packages. The verified `1729f26f9` pin passes an ordinary NAPI
+  local producer packages. The verified `4ad6519a2` pin passes an ordinary NAPI
   release build; keep earlier full-suite receipts scoped
   to their original producer. Keep shared DOM/layout behavior in the producer;
   preserve the existing public glyph-shaping API without a consumer shim.
@@ -18,6 +18,12 @@ PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`
 - Record [candidate scope](docs/RELEASE-0.8.11.md) and
   [local checks](docs/RELEASE-0.8.11-VALIDATION.md). This is not a published release;
   final registry, coverage and platform gates remain required.
+
+### Performance
+
+- Adopt the producer layout allocation/style/text-width improvements. The final
+  candidate wins three of four warm jsPDF harness cases; report remains slower.
+  See the [warm/cold results](docs/evidence/perf-0.8.11-jspdf.md) and limits.
 
 ## [0.8.8] — 2026-12-02
 

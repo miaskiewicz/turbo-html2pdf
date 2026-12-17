@@ -1,48 +1,6 @@
 {
-  "status": "ordinary consumer release build passed",
-  "scope": "build only; no tests, coverage, other binding builds or package gates repeated",
-  "consumerBaseCommit": "1c4651e5f2fe54ce2e0663a3d70b51d63bc9e8b0",
-  "consumerCodeChanged": false,
-  "sourceInputDigest": "b99e41dd2cdad9cc22dcbc151d18e4e12786498a6a29355cb261a94d8d076d56",
-  "sourceInputDigestDefinition": "SHA256 of compact sorted JSON mapping tracked code, manifests and locks to SHA256; raw file map retained",
-  "sourceInputsUnchangedDuringBuild": true,
-  "producerCommit": "1729f26f9d1cd63c7d731d410ae258e7b4c21a42",
-  "producerReceiptSha256": "499f8f6ec509b6f7f1f93aa0396cb6d9c3c4b1c86538e9b434d871636b2a1c2b",
-  "vendorReceiptSha256": "c9c6108e0094d7826792b42a44bdcb1cc666a86ca3f8f03dbab2293be9f458ce",
-  "vendor": "/private/tmp/rc0811-release-vendor-1729f26f9",
-  "producerArchives": [
-    {
-      "name": "turbo-dom-0.8.11.crate",
-      "sha256": "bd1dec0f97ba3422ccdbc895c21751dacfdef7a92281c86aaa26f53891a1747a",
-      "bytes": 972346
-    },
-    {
-      "name": "turbo-dom-browser-env-0.8.11.crate",
-      "sha256": "438a22bdc78554ce91b2ccc167f105df7e392c8a6040bc1f59d2e6d7c8a16f51",
-      "bytes": 3701944
-    },
-    {
-      "name": "turbo-dom-layout-0.8.11.crate",
-      "sha256": "4d08b5e35656859032ba60d1fe65c11ff3608f7c9732066364dc8cd83164718a",
-      "bytes": 7846645
-    },
-    {
-      "name": "turbo-dom-raster-0.8.11.crate",
-      "sha256": "85dd407d29e53948d8d7607edff690808358bd47d0f048dfc9b162a982560d68",
-      "bytes": 815026
-    },
-    {
-      "name": "turbo-dom-tiny-skia-0.11.4.crate",
-      "sha256": "013f1561b35d97a4757459e5ac31918092d63219a2c1cf1c02f27adc5cbe7fb1",
-      "bytes": 214225
-    },
-    {
-      "name": "turbo-dom-v8-158.0.0.crate",
-      "sha256": "570ffdc2204ac2fa339e886ef82d0f400b1ba6b0dd7bb176f8fdab8a932f0b9d",
-      "bytes": 424276
-    }
-  ],
-  "publishedV8AndTinySkiaChecksumsPreserved": true,
+  "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d",
+  "consumerBaseCommit": "3147d9816585b795073b89a2839872a15a4a2f7a",
   "command": [
     "cargo",
     "build",
@@ -55,26 +13,62 @@
     "turbo-pdf-napi"
   ],
   "exitCode": 0,
-  "seconds": 240.19,
-  "jobs": 2,
+  "seconds": 86.2,
   "rustflags": "-D warnings",
-  "sdkEnvironment": "/private/tmp/pi-strict-sdk-env.sh",
   "target": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7",
-  "targetNote": "Historical811dirname; source-owned by this same checkout. Cargo rebuilt against actual1729 inputs. Directory label does not identify producer source.",
+  "inputsUnchanged": true,
+  "logSHA256": "298065f1c986468820713963210dd598b33530c79d4255bf7c435d68125fd329",
   "artifact": {
-    "path": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7/release/libturbo_pdf_napi.dylib",
-    "preservedAt": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-1729f26f9/libturbo_pdf_napi-1729f26f9.dylib",
-    "sha256": "e2bf2f4c1fc9927c817eb4649edab8bb694e7408638f0e835a63ba902c3d740a",
-    "bytes": 15808928
+    "source": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7/release/libturbo_pdf_napi.dylib",
+    "saved": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2/turbo-html2pdf-4ad6519a2.node",
+    "sha256": "b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059",
+    "bytes": 15737984
   },
-  "buildLogSha256": "74b92d385006f8c046ce00b394f347613190e6b18f91da0f3110dd6a6446507e",
-  "rawEvidence": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-1729f26f9",
-  "prior811ArtifactPreservedAt": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-b69925aca/prior-811-lib-turbo-pdf-napi.dylib",
-  "prior811Evidence": "release-0.8.11-local.json",
-  "supersededB699Prep": "No compile ran; historical prep retained.",
-  "stagedAddonAndEarlierPackages": "Retained at prior811bytes; no new addon staging or runtime test claimed.",
+  "status": "ordinary consumer release build and four-case benchmark passed",
+  "scope": "Build, actual addon/render preflights and ABBABAAB benchmark; no full suites, coverage, other bindings or package gates repeated",
+  "producerReceipt": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/rust-artifacts-receipt.json",
+  "producerReceiptSha256": "9c1b4a6f540d20a2d322d26475796d32e32f8f530fc0546b6e648543db1a033c",
+  "producerArchives": [
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-0.8.11.crate",
+      "bytes": 972382,
+      "sha256": "7644fd2639b8c8a47058f8f39177fcfa136099274a88bcff2131de5c92b3bba3"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-browser-env-0.8.11.crate",
+      "bytes": 3714448,
+      "sha256": "f5323813a09805e12fad9a6525955c2cd5f744cc589ce6d1aee06e9221867c68"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-layout-0.8.11.crate",
+      "bytes": 7853235,
+      "sha256": "39ea7ab58f23cd2e84f3a2aa8b87b32e0ba127cfb48f67b4fc766f6efca7ae9b"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-raster-0.8.11.crate",
+      "bytes": 815564,
+      "sha256": "872d90baaa7f2fb853c4f673c453227f7c865eb31a6d432c79c61a8875bbc7d2"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-tiny-skia-0.11.4.crate",
+      "bytes": 214225,
+      "sha256": "013f1561b35d97a4757459e5ac31918092d63219a2c1cf1c02f27adc5cbe7fb1"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-v8-158.0.0.crate",
+      "bytes": 424276,
+      "sha256": "570ffdc2204ac2fa339e886ef82d0f400b1ba6b0dd7bb176f8fdab8a932f0b9d"
+    }
+  ],
+  "vendor": "/private/tmp/rc0811-release-vendor-4ad6519a2",
+  "sdkEnvironment": "/private/tmp/pi-strict-sdk-env.sh",
+  "sdkArchiveSHA256": "c0fb08bd40b347ae58583c420193c9a1ef990221c58592d53b796fd2584d1665",
+  "sdkBindingSHA256": "d9bd6f77bfcfc6910c68c13c6894b55c4f11773888a4fd786045a6de1fa055c0",
+  "consumerCodeChanged": false,
+  "rawEvidence": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2",
   "version": "0.8.11",
-  "finalProducerCIClaimed": false,
-  "registryPublicationClaimed": false,
-  "remoteActions": []
+  "previousPinReceipt": "release-0.8.11-1729-build.json",
+  "benchmark": "perf-0.8.11-jspdf.json",
+  "producerFullCIClaimed": false,
+  "registryPublicationClaimed": false
 }

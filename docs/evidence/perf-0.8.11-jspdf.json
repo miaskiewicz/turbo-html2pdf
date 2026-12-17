@@ -1,0 +1,216 @@
+{
+  "inputs": {
+    "addonSHA256": "b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059",
+    "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d",
+    "producerReceipt": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/rust-artifacts-receipt.json",
+    "producerReceiptSHA256": "9c1b4a6f540d20a2d322d26475796d32e32f8f530fc0546b6e648543db1a033c",
+    "consumerSource": "3147d9816585b795073b89a2839872a15a4a2f7a plus only lock checksum repin",
+    "artifact": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2/turbo-html2pdf-4ad6519a2.node",
+    "build": {
+      "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d",
+      "consumerBaseCommit": "3147d9816585b795073b89a2839872a15a4a2f7a",
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--release",
+        "--jobs",
+        "2",
+        "-p",
+        "turbo-pdf-napi"
+      ],
+      "exitCode": 0,
+      "seconds": 86.2,
+      "rustflags": "-D warnings",
+      "target": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7",
+      "inputsUnchanged": true,
+      "logSHA256": "298065f1c986468820713963210dd598b33530c79d4255bf7c435d68125fd329",
+      "artifact": {
+        "source": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7/release/libturbo_pdf_napi.dylib",
+        "saved": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2/turbo-html2pdf-4ad6519a2.node",
+        "sha256": "b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059",
+        "bytes": 15737984
+      }
+    },
+    "status": "normal release artifact from verified merged producer packages"
+  },
+  "order": "ABBABAAB",
+  "results": [
+    {
+      "case": "invoice",
+      "mode": "warm",
+      "nativeMs": 1.0914477500000004,
+      "jsPDFMs": 2.4981457516551018,
+      "nativeBlockRange": [1.0591670000000022, 1.1164169999999842],
+      "jsPDFBlockRange": [2.4328754991292953, 2.883791498839855],
+      "jsPDFOverNative": 2.288836778173853,
+      "nativeLatencyCutPct": 56.309684922231575,
+      "pairJsPDFOverNative": [
+        2.3340077608771703, 2.1791817028308684, 2.3295275261085266, 2.623218066983181
+      ],
+      "nativeFasterPairs": 4,
+      "blockP50": [
+        1.0591670000000022, 2.472103998064995, 2.4328754991292953, 1.1164169999999842,
+        2.5241875052452087, 1.0835620000000006, 1.0993335000000002, 2.883791498839855
+      ]
+    },
+    {
+      "case": "invoice",
+      "mode": "cold",
+      "nativeMs": 1.545604250000011,
+      "jsPDFMs": 2.5818849951028824,
+      "nativeBlockRange": [1.49489650000001, 1.5633334999999988],
+      "jsPDFBlockRange": [2.4662710055708885, 2.6535625010728836],
+      "jsPDFOverNative": 1.6704696529547354,
+      "nativeLatencyCutPct": 40.136595823145015,
+      "pairJsPDFOverNative": [
+        1.6592132041003296, 1.681539218014972, 1.6497938188836965, 1.697374553204985
+      ],
+      "nativeFasterPairs": 4,
+      "blockP50": [
+        1.5326665000000048, 2.5430204942822456, 2.620749495923519, 1.558542000000017,
+        2.4662710055708885, 1.49489650000001, 1.5633334999999988, 2.6535625010728836
+      ]
+    },
+    {
+      "case": "report-100",
+      "mode": "warm",
+      "nativeMs": 7.984468499999991,
+      "jsPDFMs": 6.772958252578974,
+      "nativeBlockRange": [7.643124999999998, 8.262167000000034],
+      "jsPDFBlockRange": [6.6082499995827675, 6.984000004827976],
+      "jsPDFOverNative": 0.8482666382338387,
+      "nativeLatencyCutPct": -17.887460726038064,
+      "pairJsPDFOverNative": [
+        0.8451123551612452, 0.8823943095231003, 0.845298818678919, 0.8346051089471616
+      ],
+      "nativeFasterPairs": 0,
+      "blockP50": [
+        7.819374499999981, 6.6082499995827675, 6.744250006973743, 7.643124999999998,
+        6.984000004827976, 8.262167000000034, 8.149562500000002, 6.801666498184204
+      ]
+    },
+    {
+      "case": "report-100",
+      "mode": "cold",
+      "nativeMs": 8.160645999999986,
+      "jsPDFMs": 6.670156497508287,
+      "nativeBlockRange": [8.054666499999996, 8.602124500000002],
+      "jsPDFBlockRange": [6.3282290026545525, 7.038791500031948],
+      "jsPDFOverNative": 0.8173564320163256,
+      "nativeLatencyCutPct": -22.34564515912765,
+      "pairJsPDFOverNative": [
+        0.8502357273672161, 0.7805220665762653, 0.873877459734919, 0.7389817478987263
+      ],
+      "nativeFasterPairs": 0,
+      "blockP50": [
+        8.213604499999974, 6.983499996364117, 6.3282290026545525, 8.107687499999997,
+        7.038791500031948, 8.054666499999996, 8.602124500000002, 6.356812998652458
+      ]
+    },
+    {
+      "case": "legal",
+      "mode": "warm",
+      "nativeMs": 6.899739749999924,
+      "jsPDFMs": 7.5651457495987415,
+      "nativeBlockRange": [6.761354499999925, 7.005000500000051],
+      "jsPDFBlockRange": [7.397125497460365, 7.6936250030994415],
+      "jsPDFOverNative": 1.096439289554193,
+      "nativeLatencyCutPct": 8.79567984045927,
+      "pairJsPDFOverNative": [
+        1.1378822103026143, 1.0670502083482998, 1.0997985052768002, 1.0817688731230306
+      ],
+      "nativeFasterPairs": 4,
+      "blockP50": [
+        6.761354499999925, 7.6936250030994415, 7.397125497460365, 6.932312499999853,
+        7.552500002086163, 6.867166999999995, 7.005000500000051, 7.5777914971113205
+      ]
+    },
+    {
+      "case": "legal",
+      "mode": "cold",
+      "nativeMs": 7.239489499999991,
+      "jsPDFMs": 7.603385746479034,
+      "nativeBlockRange": [7.138937499999997, 7.39549999999997],
+      "jsPDFBlockRange": [7.484333507716656, 7.7856664955616],
+      "jsPDFOverNative": 1.0502654567672272,
+      "nativeLatencyCutPct": 4.785976387526524,
+      "pairJsPDFOverNative": [
+        1.078714514359376, 1.037821986396635, 1.0527572842352284, 1.032802650574117
+      ],
+      "nativeFasterPairs": 4,
+      "blockP50": [
+        7.138937499999997, 7.700875498354435, 7.505895994603634, 7.232353999999987, 7.7856664955616,
+        7.39549999999997, 7.2466249999999945, 7.484333507716656
+      ]
+    },
+    {
+      "case": "mixed",
+      "mode": "warm",
+      "nativeMs": 3.9921249999998736,
+      "jsPDFMs": 4.413104247301817,
+      "nativeBlockRange": [3.980354499999976, 4.005583000000115],
+      "jsPDFBlockRange": [4.282749995589256, 4.856853500008583],
+      "jsPDFOverNative": 1.105452421279884,
+      "nativeLatencyCutPct": 9.53929986039489,
+      "pairJsPDFOverNative": [
+        1.218267922933222, 1.0740867697110412, 1.1315405278733595, 1.0759720008831581
+      ],
+      "nativeFasterPairs": 4,
+      "blockP50": [
+        3.986687499999789, 4.856853500008583, 4.293728992342949, 3.997562499999958,
+        4.532479502260685, 4.005583000000115, 3.980354499999976, 4.282749995589256
+      ]
+    },
+    {
+      "case": "mixed",
+      "mode": "cold",
+      "nativeMs": 4.318906499999969,
+      "jsPDFMs": 4.397353749722242,
+      "nativeBlockRange": [4.30054199999995, 4.772270500000104],
+      "jsPDFBlockRange": [4.324332997202873, 4.472249999642372],
+      "jsPDFOverNative": 1.0181636832661864,
+      "nativeLatencyCutPct": 1.7839649522676804,
+      "pairJsPDFOverNative": [
+        0.9371325451150085, 1.008279731106458, 1.0279964184072494, 1.0055320927461988
+      ],
+      "nativeFasterPairs": 3,
+      "blockP50": [
+        4.772270500000104, 4.472249999642372, 4.343353994190693, 4.307687500000043,
+        4.451353505253792, 4.330125499999895, 4.30054199999995, 4.324332997202873
+      ]
+    }
+  ],
+  "rawEvidence": "/Users/grzegorz/github-flux/turbo-html2pdf/.evidence/final-rc-vs-jspdf-20261217",
+  "protocol": {
+    "state": "final producer 4ad6519a packages verified; HTML ordinary release build active; no timing yet",
+    "mapping": {
+      "A": "TurboHTML2PDF 0.8.11 ordinary release build against verified DOM4ad6519a archives",
+      "B": "jsPDF 2.5.2 + autotable 3.8.4"
+    },
+    "order": "ABBABAAB",
+    "cases": ["invoice", "report-100", "legal", "mixed"],
+    "modes": ["warm", "cold"],
+    "warmups": 10,
+    "measuredPerCellPerBlock": 20,
+    "builds": 1,
+    "repetitions": "four blocks per engine; no redundant builds",
+    "nativeSource": "must record exact merged producer receipt + consumer source before timing",
+    "admission": "all-page text, pages, tagged/plain preflights outside timer; same fonts and unmodified workload inputs",
+    "cold": "compile per document and raw fonts inside loaded process; excludes process startup and font IO",
+    "warm": "reused compiled Program and parsed Fonts",
+    "metrics": "median of four block p50s per engine, full block ranges, four adjacent-pair ratios; all samples retained",
+    "quiet": "coordinate explicit window after compiler/coverage workers clear",
+    "drivers": {
+      "worker.ts": "b7bdc1025405f62c011fe42580b17f0ae369b5d43a566425ff7b31af7c0a6312",
+      "jspdf-worker.ts": "502a388644dcf728a0a6f8c2e6829591c00df0e2a22b3369a25d6d7cbf2c14a0",
+      "run.py": "b3d4e60a7945a9e7b3feec581682655554fa8b693ccd86b06009c4788d498c36"
+    },
+    "originalWorkers": {
+      "worker.ts": "8d6940503f042393a41d035dc2132e682408f25709ba3e83acef8e5b64e84ff1",
+      "jspdf-worker.ts": "502a388644dcf728a0a6f8c2e6829591c00df0e2a22b3369a25d6d7cbf2c14a0"
+    },
+    "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d"
+  }
+}
