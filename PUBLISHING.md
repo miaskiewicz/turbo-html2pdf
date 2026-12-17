@@ -10,6 +10,19 @@ The workflows are the executable procedure:
 | `vX.Y.Z` | `.github/workflows/release-crates.yml` | crates.io `turbo-html2pdf-core`, then `turbo-html2pdf-mcp` |
 | `pyvX.Y.Z` | `.github/workflows/release-py.yml` | PyPI `turbo-html2pdf`: four platform wheels and an sdist |
 
+## Current 0.8.11 preparation
+
+The current release branch uses exact DOM/layout 0.8.11 requirements and verified
+local producer archives from `8110270e7447645647171c6c9d1144e7fca2f0d8`.
+The local directory-source override is not part of the release graph. Candidate
+lockfile checksums identify these archives; replace/revalidate them if final
+published archives differ. Passing the structural release guard does not prove
+registry availability. See [candidate notes](docs/RELEASE-0.8.11.md) and
+[local gate results](docs/RELEASE-0.8.11-VALIDATION.md). No tag/publication is
+implied by preparing or pushing a release branch.
+
+## Historical producer transitions
+
 The v0.8.7 release uses the published `turbo-dom-layout` and `turbo-dom` crates with
 exact `=0.8.7` requirements. Follow the
 [pre-tag steps](#pre-tag-drop-the-pre-publish-patch) when transitioning from a
@@ -64,7 +77,7 @@ authorization. Merging an ordinary PR does not publish a version.
    changed native layout/font behavior. Commit through the normal pre-commit
    hook; do not bypass its gates.
 4. Inspect `cargo package -p turbo-html2pdf-core --list` and package verification.
-   While the turbo-dom crates are not yet on crates.io (patch present), only a
+   While the exact turbo-dom candidate crates are not yet on crates.io, only a
    content listing is possible: `cargo package -p turbo-html2pdf-core --list`
    (no fonts, no layout sources). This does not verify the future registry package;
    run full package verification after both dependency versions are published.
@@ -79,23 +92,24 @@ authorization. Merging an ordinary PR does not publish a version.
 ## Pre-tag: switch to published turbo-dom crates
 
 Wait until the producer confirms publication. Check both the `turbo-dom` and
-`turbo-dom-layout` 0.8.8 index entries are present and not yanked. Compare the
+`turbo-dom-layout` 0.8.11 index entries are present and not yanked. Compare the
 published source and assets with the accepted cohort; record differences and
-rerun affected controls. The current Git commit still declares version 0.8.7,
-so do not use it as evidence that the final 0.8.8 registry sources are identical.
+rerun affected controls. The local candidate receipt is not evidence that the
+final published 0.8.11 archives are identical.
 
 Then update both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
-(including the layout dev-dependency) to `=0.8.8`, remove the root Git patch,
+(including the layout dev-dependency) to `=0.8.11`, remove any root Git patch
+and local source-replacement config,
 and update the lockfile. Check `cargo metadata --locked` for one coherent DOM
-family and verify no Git sources remain. Run both `release-guard.sh v0.8.8` and
-`release-guard.sh pyv0.8.8`, the full gates and
+family and verify no Git sources remain. Run both `release-guard.sh v0.8.11` and
+`release-guard.sh pyv0.8.11`, the full gates and
 `cargo package -p turbo-html2pdf-core --locked`. Check package notices and npm
 pack contents against the registry dependency. Preserve the earlier acceptance
 receipt under its original SHA; do not relabel it as the final registry test.
 
 Commit and push the final repin, open the release PR when authorized, and wait
 for all required checks on its exact head. After a merge commit, verify its tree
-against the tested head. Only then create `v0.8.8` and `pyv0.8.8` on that same
+against the tested head. Only then create `v0.8.11` and `pyv0.8.11` on that same
 merge SHA and push the tags when publication is authorized.
 
 ## Optional Amazon Linux 2023 artifacts

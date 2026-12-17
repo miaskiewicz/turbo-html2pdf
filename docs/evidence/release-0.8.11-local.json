@@ -1,0 +1,475 @@
+{
+  "status": "local gates passed; not publication acceptance",
+  "version": "0.8.11",
+  "baseCommit": "1594b9a193cc128aa35962318d9acf60068bf721",
+  "sourceInputDigest": "13b8cbf0f9fb4bab87d3f1f9224d0fe6690c32894acdfdec26a9fd4e384a6380",
+  "sourceInputDigestDefinition": "SHA256 of compact sorted JSON mapping tracked code, manifests and locks to SHA256; raw file map retained",
+  "producerCommit": "8110270e7447645647171c6c9d1144e7fca2f0d8",
+  "producerPublished": false,
+  "finalPinFrozen": false,
+  "producerArchives": [
+    {
+      "name": "turbo-dom-0.8.11",
+      "sha256": "c5467db01940243a7d7ab3a27eaa1bf2a1c3210e694b757429bb05fa9c181deb",
+      "bytes": 971974
+    },
+    {
+      "name": "turbo-dom-layout-0.8.11",
+      "sha256": "4dede72877107e78e7fb33c7f475267336f3510d9830f311d511e39f1e77778a",
+      "bytes": 7838484
+    }
+  ],
+  "vendor": "/private/tmp/rc0811-release-vendor-8110270e7",
+  "rawEvidence": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/release-0.8.11",
+  "host": {
+    "os": "macOS arm64",
+    "rust": "1.99.0",
+    "node": "26.11.0",
+    "python": "3.14",
+    "tarpaulin": "0.37.5",
+    "wasmPack": "0.15.0"
+  },
+  "environment": {
+    "hostRustFlags": "-D warnings",
+    "wasmRustFlags": "-D warnings --cfg getrandom_backend=\"wasm_js\"",
+    "sdkEnvironment": "/private/tmp/pi-strict-sdk-env.sh",
+    "targets": "source-specific target/rc0811-* under this checkout"
+  },
+  "rustGates": [
+    {
+      "name": "clippy-workspace",
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 38.62
+    },
+    {
+      "name": "tests-workspace",
+      "command": ["cargo", "test", "--offline", "--locked", "--workspace"],
+      "exitCode": 0,
+      "seconds": 225.56
+    },
+    {
+      "name": "clippy-svg",
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--all-targets",
+        "--features",
+        "svg",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 65.98
+    },
+    {
+      "name": "tests-svg",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--features",
+        "svg"
+      ],
+      "exitCode": 0,
+      "seconds": 104.19
+    },
+    {
+      "name": "clippy-all-features",
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--all-targets",
+        "--all-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 34.19
+    },
+    {
+      "name": "tests-all-features",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--all-features"
+      ],
+      "exitCode": 0,
+      "seconds": 190.87
+    },
+    {
+      "name": "clippy-no-default",
+      "command": [
+        "cargo",
+        "clippy",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--all-targets",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exitCode": 0,
+      "seconds": 9.99
+    },
+    {
+      "name": "tests-no-default",
+      "command": [
+        "cargo",
+        "test",
+        "--offline",
+        "--locked",
+        "-p",
+        "turbo-html2pdf-core",
+        "--no-default-features"
+      ],
+      "exitCode": 0,
+      "seconds": 44.18
+    },
+    {
+      "name": "complexity",
+      "command": [
+        "cargo",
+        "run",
+        "--offline",
+        "--locked",
+        "--manifest-path",
+        "tools/cc-check/Cargo.toml",
+        "--",
+        "--max",
+        "5",
+        "crates"
+      ],
+      "exitCode": 0,
+      "seconds": 3.3
+    },
+    {
+      "name": "build-release",
+      "command": [
+        "cargo",
+        "build",
+        "--offline",
+        "--locked",
+        "--release",
+        "-p",
+        "turbo-pdf-napi",
+        "-p",
+        "turbo-html2pdf-mcp"
+      ],
+      "exitCode": 0,
+      "seconds": 149.04
+    }
+  ],
+  "rustTestCounts": [
+    {
+      "name": "tests-workspace",
+      "passed": 528,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "tests-svg",
+      "passed": 418,
+      "failed": 0,
+      "ignored": 3
+    },
+    {
+      "name": "tests-all-features",
+      "passed": 530,
+      "failed": 0,
+      "ignored": 3
+    },
+    {
+      "name": "tests-no-default",
+      "passed": 406,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "jsGates": [
+    {
+      "name": "lint",
+      "command": ["pnpm", "lint"],
+      "exitCode": 0,
+      "seconds": 1.04
+    },
+    {
+      "name": "format",
+      "command": ["pnpm", "format:check"],
+      "exitCode": 1,
+      "seconds": 0.98
+    },
+    {
+      "name": "typecheck",
+      "command": ["pnpm", "typecheck"],
+      "exitCode": 0,
+      "seconds": 1.71
+    },
+    {
+      "name": "js-complexity",
+      "command": ["pnpm", "cc"],
+      "exitCode": 0,
+      "seconds": 1.72
+    },
+    {
+      "name": "react-build",
+      "command": ["pnpm", "--filter", "turbo-html2pdf-react", "build"],
+      "exitCode": 0,
+      "seconds": 6.46
+    },
+    {
+      "name": "react-test",
+      "command": ["pnpm", "--filter", "turbo-html2pdf-react", "test"],
+      "exitCode": 0,
+      "seconds": 3.21
+    },
+    {
+      "name": "template-build",
+      "command": ["pnpm", "--filter", "turbo-html2pdf-template", "build"],
+      "exitCode": 0,
+      "seconds": 6.88
+    },
+    {
+      "name": "template-test",
+      "command": ["pnpm", "--filter", "turbo-html2pdf-template", "test"],
+      "exitCode": 0,
+      "seconds": 4.4
+    },
+    {
+      "name": "notices",
+      "command": ["node", "scripts/package-notices.mjs", "--check"],
+      "exitCode": 0,
+      "seconds": 1.91
+    },
+    {
+      "name": "pack-notices",
+      "command": ["node", "scripts/package-notices.mjs", "--pack"],
+      "exitCode": 0,
+      "seconds": 1.77
+    },
+    {
+      "name": "npm-pack",
+      "command": [
+        "npm",
+        "pack",
+        "--dry-run",
+        "--json",
+        "--ignore-scripts",
+        "./crates/turbo-pdf-napi"
+      ],
+      "exitCode": 0,
+      "seconds": 2.16
+    }
+  ],
+  "otherGates": [
+    {
+      "name": "version-guards",
+      "commands": ["sh scripts/release-guard.sh v0.8.11", "sh scripts/release-guard.sh pyv0.8.11"],
+      "exitCode": 0
+    },
+    {
+      "name": "format",
+      "commands": ["cargo fmt --all -- --check", "pnpm format:check"],
+      "exitCode": 0
+    },
+    {
+      "name": "coverage",
+      "command": "cargo tarpaulin --offline --locked --skip-clean --timeout 300 --out Json --out Xml --output-dir .evidence/release-0.8.11/coverage-clean",
+      "exitCode": 0,
+      "coveredLines": 3517,
+      "coverableLines": 3517,
+      "floor": 100,
+      "exclusionsChanged": false
+    },
+    {
+      "name": "napi",
+      "command": "node --test crates/turbo-pdf-napi/__test__/*.test.mjs",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "python",
+      "commands": [
+        "python3.14 -m venv .venv-rc0811",
+        ".venv-rc0811/bin/python -m pip install pytest",
+        "maturin develop --manifest-path crates/turbo-pdf-py/Cargo.toml --offline --locked",
+        "python -m pytest crates/turbo-pdf-py/tests -q"
+      ],
+      "passed": 19,
+      "failed": 0,
+      "exitCode": 0,
+      "note": "Virtualenv moved under target/venv-rc0811 after tests; installed distribution metadata verifies0.8.11."
+    },
+    {
+      "name": "wasm-node",
+      "commands": [
+        "wasm-pack build crates/turbo-pdf-wasm --target nodejs --out-dir pkg-node --offline --locked",
+        "node --test crates/turbo-pdf-wasm/__test__/conformance.test.mjs"
+      ],
+      "passed": 8,
+      "failed": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "wasm-web",
+      "command": "wasm-pack build crates/turbo-pdf-wasm --target web --out-dir pkg --offline --locked",
+      "exitCode": 0
+    },
+    {
+      "name": "wasm-fonts",
+      "command": "wasm-pack build crates/turbo-pdf-wasm --target web --out-dir pkg-fonts --release -- --offline --locked --features bundled-fonts",
+      "exitCode": 0
+    },
+    {
+      "name": "core-package",
+      "command": "cargo package -p turbo-html2pdf-core --offline --locked --allow-dirty",
+      "exitCode": 0,
+      "targetMovedOutsideCheckout": true
+    },
+    {
+      "name": "python-sdist",
+      "command": "maturin sdist --manifest-path crates/turbo-pdf-py/Cargo.toml --out .evidence/release-0.8.11/packages",
+      "exitCode": 0,
+      "localCargoConfigIncluded": false
+    },
+    {
+      "name": "npm-artifacts",
+      "command": "npm pack --ignore-scripts --pack-destination .evidence/release-0.8.11/packages <crates/turbo-pdf-napi|packages/react|packages/template>",
+      "exitCode": 0,
+      "napiContainsNativeAddonAndGoRegularFont": true
+    },
+    {
+      "name": "native-versions",
+      "checks": [
+        "NAPI version()",
+        "MCP initialize serverInfo.version",
+        "Python installed distribution metadata"
+      ],
+      "version": "0.8.11",
+      "exitCode": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "target/rc0811-8110270e7/release/libturbo_pdf_napi.dylib",
+      "bytes": 15808928,
+      "sha256": "4d88d0e0ce9d783a624b3cf88dace8cdb8fd50e7e4d17468e0b0e631695547c4"
+    },
+    {
+      "path": "target/rc0811-8110270e7/release/turbo-html2pdf-mcp",
+      "bytes": 16204352,
+      "sha256": "88824446478a18d92a51cef67b62d610512d08637f31d85a75759a15e6340fe6"
+    },
+    {
+      "path": "crates/turbo-pdf-wasm/pkg-node/turbo_pdf_wasm_bg.wasm",
+      "bytes": 5924756,
+      "sha256": "49ab321325c4ed79da5f2b8f04eca92038adf3d0ad365c801454d7d8d5c72c4a"
+    },
+    {
+      "path": "crates/turbo-pdf-wasm/pkg-fonts/turbo_pdf_wasm_bg.wasm",
+      "bytes": 12538982,
+      "sha256": "f1c08e46bc57db87c36e474329f6f35ca86c39011970c5fdfdf3ac5a97fe631d"
+    },
+    {
+      "path": "crates/turbo-pdf-wasm/pkg/turbo_pdf_wasm_bg.wasm",
+      "bytes": 5924756,
+      "sha256": "49ab321325c4ed79da5f2b8f04eca92038adf3d0ad365c801454d7d8d5c72c4a"
+    },
+    {
+      "path": "crates/turbo-pdf-py/python/turbo_html2pdf/_turbo_html2pdf.abi3.so",
+      "bytes": 53862632,
+      "sha256": "59b451e7be64f91819120974645b61bef2096ff09ce904de089c7258aac6495f"
+    },
+    {
+      "path": ".evidence/release-0.8.11/packages/turbo-html2pdf-0.8.11.tgz",
+      "bytes": 7123411,
+      "sha256": "7f734dc8503677a3ec7264c1ba9f29367fd421d7bec5908e20ecba87218e6824"
+    },
+    {
+      "path": ".evidence/release-0.8.11/packages/turbo-html2pdf-template-0.8.11.tgz",
+      "bytes": 5414,
+      "sha256": "2621fae62999b7ec1d35fa2da2d84ddac9f21487729cb59cd509a0e71ab019cd"
+    },
+    {
+      "path": ".evidence/release-0.8.11/packages/turbo_html2pdf-0.8.11.tar.gz",
+      "bytes": 358962,
+      "sha256": "69038104eb4f395b4665f326b520bf1b51c8a7d2dc1d8124ede0355b201ff12b"
+    },
+    {
+      "path": ".evidence/release-0.8.11/packages/turbo-html2pdf-react-0.8.11.tgz",
+      "bytes": 11939,
+      "sha256": "57ca15459d23c640ef7e67f8dbabd074cbf7b93e2c85b2fe39c1717681dd58aa"
+    },
+    {
+      "path": "/private/tmp/rc0811-html-package-8110270e7-verified/package/turbo-html2pdf-core-0.8.11.crate",
+      "bytes": 334427,
+      "sha256": "b711684eb5c65d434d71331f501010f974fada55ed6d8b8ab3894779fb717bef"
+    }
+  ],
+  "retainedRedRuns": [
+    {
+      "name": "coverage-default-timeout",
+      "reason": "Default60-second PDF-UA target timeout; no assertion failed; reruns use300 seconds."
+    },
+    {
+      "name": "coverage-duplicate-package-copy",
+      "result": "3517/4190; all673missing lines were generated normalized package-copy sources",
+      "fix": "Moved only generated package-verification target outside checkout; archive hashes unchanged; no floor/exclusion changes."
+    },
+    {
+      "name": "formatter-generated-tools",
+      "reason": "Formatter saw own raw JSON/virtualenv; raw JSON formatted and own virtualenv moved under ignored target, then full gate passed."
+    },
+    {
+      "name": "wasm-fonts-arguments",
+      "reason": "Local command contained an extra cargo argument separator; corrected actual feature build passed."
+    }
+  ],
+  "existingSvgIgnored": [
+    "deep_nesting_terminates_without_overflow (#197)",
+    "external_file_image_is_not_loaded (#196)",
+    "oversized_svg_is_scaled_down_not_cropped (#198)"
+  ],
+  "remainingGates": [
+    "final producer archive identity and published registry graph",
+    "Linux configured100% coverage on final source",
+    "full platform native/musl smoke and wheel matrices",
+    "final CI and release workflow acceptance"
+  ],
+  "remoteActions": [],
+  "consumerCodeChanged": false,
+  "versionManifestsChanged": true,
+  "producerArchiveChecksumsChanged": true
+}

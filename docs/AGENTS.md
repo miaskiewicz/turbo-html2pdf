@@ -84,9 +84,10 @@ scripts/agent/build-napi.sh
 
 ## Pinning turbo-dom pre-publish, and dropping the pin
 
-The v0.8.7 candidate uses exact `=0.8.7` requirements for `turbo-dom` and
-`turbo-dom-layout` and temporarily pins both to a reviewed Git revision.
-To update that pin during prerelease development, use:
+The v0.8.11 candidate uses exact `=0.8.11` requirements and verified local
+producer package archives. Preserve the final registry graph and keep a local
+directory-source staging config out of commits. The older optional Git-pin mode
+is separate; only if deliberately using it during development, use:
 
 ```sh
 scripts/agent/pin-turbo-dom.sh <rev-or-sha>
@@ -133,6 +134,15 @@ sharp edges:
 - **Staged `.rs` files are checked, not the working tree.** If a stray
   unformatted hunk is unstaged, the hook still passes — CI's `cargo fmt
   --check` will not.
+
+## Package checks and coverage discovery
+
+Keep a normalized `cargo package` verification copy outside the source checkout
+when running tarpaulin. A generated package source tree inside a custom target
+can be discovered as duplicate, unexecuted product source and inflate the coverage
+denominator. Preserve the package/archive hashes and raw failed report, then move
+only that generated verification tree outside the checkout and rerun the unchanged
+gate. Do not exclude real product files or lower the coverage floor to fix it.
 
 ## Shared machine hygiene
 

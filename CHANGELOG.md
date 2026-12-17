@@ -4,6 +4,19 @@ All notable changes to turbo-html2pdf are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer. The npm,
 PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`).
 
+## [0.8.11] — unreleased candidate
+
+### Changed
+
+- Adopt exact turbo-dom and turbo-dom-layout 0.8.11 requirements using verified
+  local producer packages. Keep shared DOM/layout behavior in the producer;
+  preserve the existing public glyph-shaping API without a consumer shim.
+- Move the Rust workspace, public Node packages and Python project to 0.8.11
+  together. The private root and historical performance receipts stay unchanged.
+- Record [candidate scope](docs/RELEASE-0.8.11.md) and
+  [local checks](docs/RELEASE-0.8.11-VALIDATION.md). This is not a published release;
+  final registry, coverage and platform gates remain required.
+
 ## [0.8.8] — 2026-12-02
 
 ### Changed
