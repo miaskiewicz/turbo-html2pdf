@@ -9,7 +9,9 @@ PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`
 ### Changed
 
 - Adopt exact turbo-dom and turbo-dom-layout 0.8.11 requirements using verified
-  local producer packages. Keep shared DOM/layout behavior in the producer;
+  local producer packages. The verified `1729f26f9` pin passes an ordinary NAPI
+  release build; keep earlier full-suite receipts scoped
+  to their original producer. Keep shared DOM/layout behavior in the producer;
   preserve the existing public glyph-shaping API without a consumer shim.
 - Move the Rust workspace, public Node packages and Python project to 0.8.11
   together. The private root and historical performance receipts stay unchanged.

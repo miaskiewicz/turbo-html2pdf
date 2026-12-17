@@ -13,7 +13,11 @@ The workflows are the executable procedure:
 ## Current 0.8.11 preparation
 
 The current release branch uses exact DOM/layout 0.8.11 requirements and verified
-local producer archives from `8110270e7447645647171c6c9d1144e7fca2f0d8`.
+local producer archives from
+`1729f26f9d1cd63c7d731d410ae258e7b4c21a42`. Its ordinary NAPI release
+build passes with two Cargo jobs. This repin check is build-only; earlier full
+suite/package receipts keep their original producer source. Final producer CI
+and registry publication require separate receipts.
 The local directory-source override is not part of the release graph. Candidate
 lockfile checksums identify these archives; replace/revalidate them if final
 published archives differ. Passing the structural release guard does not prove
@@ -25,7 +29,7 @@ implied by preparing or pushing a release branch.
 
 The v0.8.7 release uses the published `turbo-dom-layout` and `turbo-dom` crates with
 exact `=0.8.7` requirements. Follow the
-[pre-tag steps](#pre-tag-drop-the-pre-publish-patch) when transitioning from a
+[pre-tag steps](#pre-tag-switch-to-published-turbo-dom-crates) when transitioning from a
 temporary Git pin to registry crates. The crates release workflow waits for the
 locked registry versions using `scripts/wait-crates-index.sh`. All three tag
 workflows run a tag-only `release-guard` job (`scripts/release-guard.sh`) that fails

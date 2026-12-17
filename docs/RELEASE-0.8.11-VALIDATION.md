@@ -1,4 +1,34 @@
-# 0.8.11 local gate receipt
+# 0.8.11 local validation receipts
+
+## Final Rust pin — build only
+
+The current pin uses producer source
+`1729f26f9d1cd63c7d731d410ae258e7b4c21a42`, with exact verified local
+archives. The producer receipt SHA256 is
+`499f8f6ec509b6f7f1f93aa0396cb6d9c3c4b1c86538e9b434d871636b2a1c2b`.
+The ordinary NAPI release build (including its real core dependency) passes:
+
+```sh
+CARGO_TARGET_DIR="$PWD/target/rc0811-8110270e7" CARGO_BUILD_JOBS=2 \
+RUSTFLAGS='-D warnings' cargo build --offline --locked --release --jobs 2 -p turbo-pdf-napi
+```
+
+The target belongs to this same checkout; its historical 811 directory name does
+not identify the new producer pin. Cargo rebuilt against the verified 1729 vendor.
+The build exits zero in 240.19 seconds. The actual addon SHA256 is
+`e2bf2f4c1fc9927c817eb4649edab8bb694e7408638f0e835a63ba902c3d740a`.
+Source input hashes match before and after the build. Exact archive hashes,
+configuration, log identity and preserved artifact paths are recorded in the
+[final-pin build receipt](evidence/release-0.8.11-final-pin-build.json).
+
+This repin validation is build-only: no full suites, coverage, other binding
+builds, package gates or runtime addon tests were repeated. The earlier staged
+addon and package artifacts remain attributed to producer 811, and its earlier
+addon bytes are preserved before target reuse. This receipt does not establish
+final producer CI acceptance or registry publication. Earlier results below
+retain their original source.
+
+## Earlier full local gates — producer 8110270e7
 
 This macOS arm64 candidate starts at `1594b9a193cc128aa35962318d9acf60068bf721`
 with the coordinated 0.8.11 version bump and refreshed package checksums. No Rust
@@ -7,7 +37,8 @@ input digest is `13b8cbf0f9fb4bab87d3f1f9224d0fe6690c32894acdfdec26a9fd4e384a638
 The host uses Rust 1.99.0, Node 26.11.0 and CPython 3.14 for the Python checks.
 
 The producer source is `8110270e7447645647171c6c9d1144e7fca2f0d8`. See the
-[release notes](RELEASE-0.8.11.md) for exact core/layout archive hashes. Builds use
+[original compact receipt](evidence/release-0.8.11-local.json) for its exact
+core/layout archive hashes. Builds use
 an immutable checksum-verified local directory source, not a Git patch or a
 published-registry claim. The coherent graph contains one DOM and one layout
 0.8.11 package. The private root remains 0.0.1 and the five workspace Cargo lock
@@ -65,7 +96,8 @@ target. Node dependencies were installed with `pnpm install --frozen-lockfile
 
 ## Gates this receipt does not establish
 
-The producer pin is not frozen and the exact local archives are unpublished.
+At the time of this earlier cohort the producer pin was not frozen and its
+exact local archives were unpublished.
 The structural release guards do not verify registry availability. Publication
 requires removal of local source staging, verification of the final registry
 archive identity and affected checks on that graph. Linux's configured 100%
