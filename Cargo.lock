@@ -1940,7 +1940,7 @@ dependencies = [
 name = "turbo-dom"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5eabb1eae7e02ebfcec08f4641800264a2590d5bd62d4e6cc336af25cfdf67b9"
+checksum = "b16bff9300cc8b2145d7bc919152f4c258bd6b6ae4ca924be1e5ffd16f17bd8d"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -1957,7 +1957,7 @@ dependencies = [
 name = "turbo-dom-layout"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51abe732ac2a9e28875743477b565e59078775d35f1e47396908713ce62835dd"
+checksum = "e6425c90ddca72240e309bc59433efe7fbf93674add6700ddd24a2ad41158060"
 dependencies = [
  "core-foundation",
  "core-text",
