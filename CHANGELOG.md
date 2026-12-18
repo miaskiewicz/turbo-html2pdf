@@ -8,6 +8,9 @@ PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`
 
 ### Changed
 
+- Freeze the 0.8.11 feature scope. Public Cargo, Node and Python versions agree;
+  final local structural guards and staged macOS addon checks pass. Producer
+  registry publication and configured release CI remain required.
 - Adopt exact turbo-dom and turbo-dom-layout 0.8.11 requirements using verified
   local producer packages. The verified `4ad6519a2` pin passes an ordinary NAPI
   release build; keep earlier full-suite receipts scoped

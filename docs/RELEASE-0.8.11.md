@@ -1,5 +1,10 @@
 # turbo-html2pdf 0.8.11 — local release candidate
 
+**Feature-frozen; no further feature work is planned for this candidate.**
+All public version fields and structural guards pass; see the
+[local readiness receipt](evidence/release-0.8.11-ready.json). Producer publication
+and final registry/platform acceptance remain next.
+
 This candidate updates the shared `turbo-dom` and `turbo-dom-layout` requirements
 to exact `=0.8.11` and moves the Rust workspace, public Node packages and Python
 project to 0.8.11 together. The private root package stays 0.0.1. Generated WASM

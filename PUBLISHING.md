@@ -12,18 +12,27 @@ The workflows are the executable procedure:
 
 ## Current 0.8.11 preparation
 
-The current release branch uses exact DOM/layout 0.8.11 requirements and verified
-local producer archives from
-`1729f26f9d1cd63c7d731d410ae258e7b4c21a42`. Its ordinary NAPI release
-build passes with two Cargo jobs. This repin check is build-only; earlier full
-suite/package receipts keep their original producer source. Final producer CI
-and registry publication require separate receipts.
-The local directory-source override is not part of the release graph. Candidate
-lockfile checksums identify these archives; replace/revalidate them if final
-published archives differ. Passing the structural release guard does not prove
-registry availability. See [candidate notes](docs/RELEASE-0.8.11.md) and
-[local gate results](docs/RELEASE-0.8.11-VALIDATION.md). No tag/publication is
-implied by preparing or pushing a release branch.
+Feature work for **0.8.11 is frozen**. All public Cargo, Node and Python version
+fields agree at 0.8.11; the unpublished private monorepo root stays 0.0.1.
+Generated WASM package versions are stamped by the release workflow.
+
+The branch uses exact DOM/layout 0.8.11 archives from producer
+`4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`. Its ordinary NAPI release build
+and actual macOS addon load pass. The tested addon is staged beside the Node
+wrapper. The final quiet warm/cold jsPDF comparison wins three of four warm
+fixtures; report remains slower. Earlier full-suite/package receipts retain
+their original producer source.
+
+See the [local readiness receipt](docs/evidence/release-0.8.11-ready.json),
+[candidate notes](docs/RELEASE-0.8.11.md) and
+[validation record](docs/RELEASE-0.8.11-VALIDATION.md). Structural guards and
+package-notice checks pass. Other platform artifacts are assembled by release CI.
+
+The next dependency step is the producer's actual registry publication handoff.
+Compare published archives/index entries with these accepted packages, remove
+private source replacement in a clean registry build, and revalidate any archive
+differences. Final registry/package and configured CI/platform/binding gates still
+apply. Preparing or pushing this branch does not publish a release.
 
 ## Historical producer transitions
 
@@ -101,8 +110,8 @@ published source and assets with the accepted cohort; record differences and
 rerun affected controls. The local candidate receipt is not evidence that the
 final published 0.8.11 archives are identical.
 
-Then update both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
-(including the layout dev-dependency) to `=0.8.11`, remove any root Git patch
+Keep both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
+(including the layout dev-dependency) at `=0.8.11`, remove any root Git patch
 and local source-replacement config,
 and update the lockfile. Check `cargo metadata --locked` for one coherent DOM
 family and verify no Git sources remain. Run both `release-guard.sh v0.8.11` and
