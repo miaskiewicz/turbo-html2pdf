@@ -4,6 +4,24 @@ All notable changes to turbo-html2pdf are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer. The npm,
 PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`).
 
+## [0.8.11] — unreleased candidate
+
+### Changed
+
+- Use exact published turbo-dom and turbo-dom-layout 0.8.11 crates. Verify registry
+  hashes and extracted source bytes; remove local candidate source replacement.
+- Move public Cargo, Node and Python packages to 0.8.11 together. Keep the private
+  root at 0.0.1 and retain earlier test and performance receipts with their source.
+- Preserve the existing public glyph-shaping API through the shared engine.
+  The ordinary NAPI registry build and real PDF smoke pass; release CI enforces
+  the configured coverage, platform and binding gates.
+
+### Performance
+
+- Adopt the producer layout allocation/style/text-width improvements. The final
+  candidate wins three of four warm jsPDF harness cases; report remains slower.
+  See the [warm/cold results](docs/evidence/perf-0.8.11-jspdf.md) and limits.
+
 ## [0.8.9] — 2026-12-05
 
 Release candidate. Validated against the `turbo-dom` and `turbo-dom-layout` 0.8.9

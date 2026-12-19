@@ -20,9 +20,9 @@ copy of `assets/fonts` — tests and benches read them through turbo-dom-layout'
 `t:`-directive / paged / PDF ones (tree-literal inputs come from turbo-dom-layout's
 `test_support::literal`; the S2 legacy-vs-Tree equivalence gate was retired at S5 with
 the legacy input).
-The 0.8.7 candidate temporarily pins `turbo-dom-layout` and `turbo-dom` by Git
-revision with exact `=0.8.7` requirements. Use [PUBLISHING.md](PUBLISHING.md)
-to verify the registry graph once the matching crates are published.
+The 0.8.11 release uses exact `=0.8.11` requirements and verified published
+registry crates. The local candidate source override has been removed.
+See [PUBLISHING.md](PUBLISHING.md) for release and registry checks.
 `release-guard` rejects Git patches and Git sources on a release tag.
 
 ## Release runbook
@@ -78,7 +78,7 @@ comments describe past releases — leave those.)
 
 ### 2. Pre-tag gate (all must pass locally; CI re-runs them)
 
-While the root `Cargo.toml` has the pre-publish `[patch.crates-io]`, first follow
+If the root `Cargo.toml` has a pre-publish `[patch.crates-io]`, first follow
 PUBLISHING.md "Pre-tag: drop the pre-publish patch" (turbo-dom crates on crates.io,
 delete the section, `cargo update -p turbo-dom-layout -p turbo-dom`, no git sources
 left). Every tag workflow's `release-guard` job (`scripts/release-guard.sh <tag>`) fails

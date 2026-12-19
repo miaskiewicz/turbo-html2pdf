@@ -1,0 +1,44 @@
+{
+  "version": "0.8.11",
+  "producerSource": "e3b04b9aa37568f809c7b235343d30e0ee8a509c",
+  "registry": {
+    "turbo-dom": {
+      "version": "0.8.11",
+      "sha256": "3e3361d70cd7737fb0388890773da3aa4e323729a08b144f1d4faf621a24de54",
+      "yanked": false,
+      "index": "https://index.crates.io/tu/rb/turbo-dom",
+      "archive": "https://static.crates.io/crates/turbo-dom/turbo-dom-0.8.11.crate",
+      "bytes": 973687,
+      "resolvedPath": "/Users/grzegorz/github-flux/turbo-html2pdf/.evidence/published-0.8.11-20261219/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/turbo-dom-0.8.11",
+      "resolvedMemberBytesMatched": 305,
+      "changedRustMembersMatchPublishedTag": true
+    },
+    "turbo-dom-layout": {
+      "version": "0.8.11",
+      "sha256": "ac834b8ed720a84c8d45efb9e6dd1b81c875baaca54db8a84d42d9bdd6812896",
+      "yanked": false,
+      "index": "https://index.crates.io/tu/rb/turbo-dom-layout",
+      "archive": "https://static.crates.io/crates/turbo-dom-layout/turbo-dom-layout-0.8.11.crate",
+      "bytes": 7885089,
+      "resolvedPath": "/Users/grzegorz/github-flux/turbo-html2pdf/.evidence/published-0.8.11-20261219/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/turbo-dom-layout-0.8.11",
+      "resolvedMemberBytesMatched": 552,
+      "changedRustMembersMatchPublishedTag": true
+    }
+  },
+  "command": "cargo +1.98.0 build --offline --locked --release --jobs 2 -p turbo-pdf-napi",
+  "exitCode": 0,
+  "seconds": 84,
+  "cargoHome": "/Users/grzegorz/github-flux/turbo-html2pdf/.evidence/published-0.8.11-20261219/cargo-home",
+  "sourceOverride": false,
+  "artifact": "/Users/grzegorz/github-flux/turbo-html2pdf/.evidence/published-0.8.11-20261219/turbo-html2pdf-published-0.8.11.node",
+  "artifactSHA256": "4c4fea614d9034b492a4ca990e5a49b33cdd808f432a0a8c45492c26d29df86c",
+  "fullLocalSuitesRepeated": false,
+  "remoteReleaseCI": "pending",
+  "smoke": {
+    "exitCode": 0,
+    "version": "0.8.11",
+    "pageCount": 1,
+    "pdfHeader": "%PDF-",
+    "bytes": 11040
+  }
+}

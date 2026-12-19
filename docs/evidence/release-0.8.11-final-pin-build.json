@@ -1,0 +1,74 @@
+{
+  "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d",
+  "consumerBaseCommit": "3147d9816585b795073b89a2839872a15a4a2f7a",
+  "command": [
+    "cargo",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "--jobs",
+    "2",
+    "-p",
+    "turbo-pdf-napi"
+  ],
+  "exitCode": 0,
+  "seconds": 86.2,
+  "rustflags": "-D warnings",
+  "target": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7",
+  "inputsUnchanged": true,
+  "logSHA256": "298065f1c986468820713963210dd598b33530c79d4255bf7c435d68125fd329",
+  "artifact": {
+    "source": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/target/rc0811-8110270e7/release/libturbo_pdf_napi.dylib",
+    "saved": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2/turbo-html2pdf-4ad6519a2.node",
+    "sha256": "b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059",
+    "bytes": 15737984
+  },
+  "status": "ordinary consumer release build and four-case benchmark passed",
+  "scope": "Build, actual addon/render preflights and ABBABAAB benchmark; no full suites, coverage, other bindings or package gates repeated",
+  "producerReceipt": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/rust-artifacts-receipt.json",
+  "producerReceiptSha256": "9c1b4a6f540d20a2d322d26475796d32e32f8f530fc0546b6e648543db1a033c",
+  "producerArchives": [
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-0.8.11.crate",
+      "bytes": 972382,
+      "sha256": "7644fd2639b8c8a47058f8f39177fcfa136099274a88bcff2131de5c92b3bba3"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-browser-env-0.8.11.crate",
+      "bytes": 3714448,
+      "sha256": "f5323813a09805e12fad9a6525955c2cd5f744cc589ce6d1aee06e9221867c68"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-layout-0.8.11.crate",
+      "bytes": 7853235,
+      "sha256": "39ea7ab58f23cd2e84f3a2aa8b87b32e0ba127cfb48f67b4fc766f6efca7ae9b"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-raster-0.8.11.crate",
+      "bytes": 815564,
+      "sha256": "872d90baaa7f2fb853c4f673c453227f7c865eb31a6d432c79c61a8875bbc7d2"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-tiny-skia-0.11.4.crate",
+      "bytes": 214225,
+      "sha256": "013f1561b35d97a4757459e5ac31918092d63219a2c1cf1c02f27adc5cbe7fb1"
+    },
+    {
+      "path": "/Users/grzegorz/github-flux/turbo-dom/.evidence/local-rc-0.8.11-4ad6519a2-20261217T233514Z/artifacts/turbo-dom-v8-158.0.0.crate",
+      "bytes": 424276,
+      "sha256": "570ffdc2204ac2fa339e886ef82d0f400b1ba6b0dd7bb176f8fdab8a932f0b9d"
+    }
+  ],
+  "vendor": "/private/tmp/rc0811-release-vendor-4ad6519a2",
+  "sdkEnvironment": "/private/tmp/pi-strict-sdk-env.sh",
+  "sdkArchiveSHA256": "c0fb08bd40b347ae58583c420193c9a1ef990221c58592d53b796fd2584d1665",
+  "sdkBindingSHA256": "d9bd6f77bfcfc6910c68c13c6894b55c4f11773888a4fd786045a6de1fa055c0",
+  "consumerCodeChanged": false,
+  "rawEvidence": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2",
+  "version": "0.8.11",
+  "previousPinReceipt": "release-0.8.11-1729-build.json",
+  "benchmark": "perf-0.8.11-jspdf.json",
+  "producerFullCIClaimed": false,
+  "registryPublicationClaimed": false
+}

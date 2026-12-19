@@ -1938,9 +1938,9 @@ dependencies = [
 
 [[package]]
 name = "turbo-dom"
-version = "0.8.9"
+version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1076cb0badc999a17b58cd34d22d220d0b44b5255a1bca1ebeb10174f1f4571e"
+checksum = "3e3361d70cd7737fb0388890773da3aa4e323729a08b144f1d4faf621a24de54"
 dependencies = [
  "cssparser",
  "html5ever",
@@ -1950,22 +1950,26 @@ dependencies = [
  "smallvec",
  "smol_str",
  "unicode-bidi",
+ "xml",
 ]
 
 [[package]]
 name = "turbo-dom-layout"
-version = "0.8.9"
+version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1f2f1a0b9f94f41214d598a9eed422b31c1294c6fd5e90e6cb723b931dc2cee"
+checksum = "ac834b8ed720a84c8d45efb9e6dd1b81c875baaca54db8a84d42d9bdd6812896"
 dependencies = [
  "core-foundation",
  "core-text",
+ "cssparser",
  "encoding_rs",
  "jpeg-decoder",
+ "kurbo 0.11.3",
  "png 0.18.1",
  "resvg",
  "rustybuzz",
  "self_cell",
+ "svgtypes",
  "taffy",
  "thiserror",
  "turbo-dom",
@@ -1975,7 +1979,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-html2pdf-core"
-version = "0.8.9"
+version = "0.8.11"
 dependencies = [
  "aes",
  "cbc",
@@ -1999,7 +2003,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-html2pdf-mcp"
-version = "0.8.9"
+version = "0.8.11"
 dependencies = [
  "serde",
  "serde_json",
@@ -2008,7 +2012,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-napi"
-version = "0.8.9"
+version = "0.8.11"
 dependencies = [
  "napi",
  "napi-build",
@@ -2020,7 +2024,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-py"
-version = "0.8.9"
+version = "0.8.11"
 dependencies = [
  "pyo3",
  "pythonize",
@@ -2030,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "turbo-pdf-wasm"
-version = "0.8.9"
+version = "0.8.11"
 dependencies = [
  "getrandom 0.2.17",
  "getrandom 0.3.4",
@@ -2339,6 +2343,12 @@ dependencies = [
  "log",
  "read-fonts",
 ]
+
+[[package]]
+name = "xml"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
 
 [[package]]
 name = "xml5ever"

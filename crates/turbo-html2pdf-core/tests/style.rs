@@ -1014,9 +1014,9 @@ fn var_with_nested_function_fallback() {
 }
 
 #[test]
-fn var_with_unclosed_paren_passes_through() {
-    // An unterminated `var(` (no matching `)`) — matching_paren returns None, so the
-    // remainder is copied through verbatim rather than dropped.
+fn var_with_unclosed_paren_and_missing_value_unsets_width() {
+    // A missing variable without fallback is invalid at computed-value time.
+    // Width uses its initial auto value, with no explicit width override.
     let n = styled(r#"<div id="e" style="width:var(--x">x</div>"#, "");
-    assert_eq!(prop(&n, "e", "width").as_deref(), Some("var(--x"));
+    assert_eq!(prop(&n, "e", "width"), None);
 }

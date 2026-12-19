@@ -1,0 +1,71 @@
+{
+  "version": "0.8.11",
+  "recordedUTC": "2026-12-18T00:46:06.701999+00:00",
+  "sourceBase": "daa71a8d9113b107189ce471ceb956327fdeccb9",
+  "featureWorkFrozen": true,
+  "publicVersions": {
+    "Cargo workspace": "0.8.11",
+    "Cargo.lock turbo-html2pdf-core": "0.8.11",
+    "Cargo.lock turbo-html2pdf-mcp": "0.8.11",
+    "Cargo.lock turbo-pdf-napi": "0.8.11",
+    "Cargo.lock turbo-pdf-py": "0.8.11",
+    "Cargo.lock turbo-pdf-wasm": "0.8.11",
+    "crates/turbo-pdf-napi/package.json": "0.8.11",
+    "packages/react/package.json": "0.8.11",
+    "packages/template/package.json": "0.8.11",
+    "Python": "0.8.11"
+  },
+  "versionChecksPassed": true,
+  "checks": [
+    {
+      "command": ["sh", "scripts/release-guard.sh", "v0.8.11"],
+      "exitCode": 0,
+      "stdout": "release-guard: v0.8.11 ok (no [patch], no git sources, versions 0.8.11)",
+      "stderr": ""
+    },
+    {
+      "command": ["sh", "scripts/release-guard.sh", "pyv0.8.11"],
+      "exitCode": 0,
+      "stdout": "release-guard: pyv0.8.11 ok (no [patch], no git sources, versions 0.8.11)",
+      "stderr": ""
+    },
+    {
+      "command": ["node", "scripts/package-notices.mjs", "--check"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "localNativeArtifact": {
+    "source": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/.evidence/final-pin-4ad6519a2/turbo-html2pdf-4ad6519a2.node",
+    "staged": "/Users/grzegorz/.codex/worktrees/rc0811-release/turbo-html2pdf/crates/turbo-pdf-napi/turbo-pdf-napi.node",
+    "sha256": "b09bc36de118bae41c1688cb62fbfdef05d30ba8f96cf89a29cd5ed4f9b35059",
+    "previousStagedSHA256": "4d88d0e0ce9d783a624b3cf88dace8cdb8fd50e7e4d17468e0b0e631695547c4",
+    "command": [
+      "node",
+      "-e",
+      "const p=require(\"./crates/turbo-pdf-napi\");if(p.version()!==\"0.8.11\")throw Error(\"version mismatch\");console.log(p.version());"
+    ],
+    "exitCode": 0,
+    "stdout": "0.8.11",
+    "scope": "actual macOS arm64 staging/addon load; other platform assembly remains CI"
+  },
+  "producerSource": "4ad6519a211d9ac2b7e0b31e2d207eead64fe99d",
+  "localPreparationReady": true,
+  "publicationReadyClaimed": false,
+  "remaining": [
+    "Verify published turbo-dom0.8.11 archive/index handoff and checksums; revalidate differences if any",
+    "Clean registry-only graph/package verification without private source override",
+    "Required final CI, Linux coverage and platform/binding artifact gates before authorized publication"
+  ],
+  "publicationPerformed": false,
+  "privateRoot": {
+    "version": "0.0.1",
+    "private": true,
+    "intentional": true
+  },
+  "generatedWasmVersions": "stamped by release workflow from tag",
+  "buildReceipt": "release-0.8.11-final-pin-build.json",
+  "benchmarkReceipt": "perf-0.8.11-jspdf.json",
+  "manualRemoteCIDispatchPerformed": false
+}

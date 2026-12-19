@@ -6,7 +6,7 @@ fn fragment(positions: &[(f32, f32)], font_size: f32) -> Fragment {
     let shaped = face.shape("CAB");
     let glyphs = positions
         .iter()
-        .zip(shaped.iter().copied())
+        .zip(shaped)
         .map(|(&(x, y), glyph)| PositionedGlyph {
             glyph_id: glyph.glyph_id,
             x,

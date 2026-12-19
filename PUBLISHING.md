@@ -10,9 +10,26 @@ The workflows are the executable procedure:
 | `vX.Y.Z` | `.github/workflows/release-crates.yml` | crates.io `turbo-html2pdf-core`, then `turbo-html2pdf-mcp` |
 | `pyvX.Y.Z` | `.github/workflows/release-py.yml` | PyPI `turbo-html2pdf`: four platform wheels and an sdist |
 
+## Current 0.8.11 release
+
+Feature work is frozen. All public Cargo, Node and Python versions are 0.8.11;
+the private root stays 0.0.1. Both exact DOM dependencies resolve from crates.io,
+with verified index entries and downloaded archive hashes from published producer
+`e3b04b9aa37568f809c7b235343d30e0ee8a509c`. No local source replacement remains.
+The ordinary NAPI release build and a real one-page PDF smoke pass.
+
+See the [registry build receipt](docs/evidence/release-0.8.11-registry-build.json),
+[release notes](docs/RELEASE-0.8.11.md) and
+[validation record](docs/RELEASE-0.8.11-VALIDATION.md). Historical local suite and
+benchmark receipts keep their original producer source. Required remote CI,
+coverage and platform/binding release gates must pass before tags or publication.
+Both annotated tags must point to the verified release merge commit.
+
+## Historical producer transitions
+
 The v0.8.7 release uses the published `turbo-dom-layout` and `turbo-dom` crates with
 exact `=0.8.7` requirements. Follow the
-[pre-tag steps](#pre-tag-drop-the-pre-publish-patch) when transitioning from a
+[pre-tag steps](#pre-tag-switch-to-published-turbo-dom-crates) when transitioning from a
 temporary Git pin to registry crates. The crates release workflow waits for the
 locked registry versions using `scripts/wait-crates-index.sh`. All three tag
 workflows run a tag-only `release-guard` job (`scripts/release-guard.sh`) that fails
@@ -23,11 +40,6 @@ core pin disagree with the tag.
 The v0.8.8 release uses exact `=0.8.8` registry requirements for both
 `turbo-dom` and `turbo-dom-layout`. Its initial Git acceptance cohort is recorded
 separately in [the candidate notes](docs/RELEASE-0.8.8.md).
-
-The v0.8.9 release likewise targets exact `=0.8.9` requirements for both crates.
-They are not yet published; the workspace pins them through a `[patch.crates-io]`
-pointing at the local 0.8.9 worktree, and the acceptance notes are in
-[the 0.8.9 candidate notes](docs/RELEASE-0.8.9.md).
 
 The npm packages `turbo-html2pdf` and `turbo-html2pdf-svg` ship
 `assets/fonts/Go-Regular.ttf`, which is not tracked (no vendored font copy): the
@@ -69,7 +81,7 @@ authorization. Merging an ordinary PR does not publish a version.
    changed native layout/font behavior. Commit through the normal pre-commit
    hook; do not bypass its gates.
 4. Inspect `cargo package -p turbo-html2pdf-core --list` and package verification.
-   While the turbo-dom crates are not yet on crates.io (patch present), only a
+   While the exact turbo-dom candidate crates are not yet on crates.io, only a
    content listing is possible: `cargo package -p turbo-html2pdf-core --list`
    (no fonts, no layout sources). This does not verify the future registry package;
    run full package verification after both dependency versions are published.
@@ -84,25 +96,24 @@ authorization. Merging an ordinary PR does not publish a version.
 ## Pre-tag: switch to published turbo-dom crates
 
 Wait until the producer confirms publication. Check both the `turbo-dom` and
-`turbo-dom-layout` 0.8.9 index entries are present and not yanked. Compare the
+`turbo-dom-layout` 0.8.11 index entries are present and not yanked. Compare the
 published source and assets with the accepted cohort; record differences and
-rerun affected controls. The accepted cohort is the local 0.8.9 worktree reached
-through the `[patch.crates-io]`, not the registry, so do not treat it as evidence
-that the final 0.8.9 registry sources are byte-identical — compare the published
-crates.
+rerun affected controls. The local candidate receipt is not evidence that the
+final published 0.8.11 archives are identical.
 
-Then update both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
-(including the layout dev-dependency) to `=0.8.9`, remove the root `[patch.crates-io]`,
+Keep both exact requirements in `crates/turbo-html2pdf-core/Cargo.toml`
+(including the layout dev-dependency) at `=0.8.11`, remove any root Git patch
+and local source-replacement config,
 and update the lockfile. Check `cargo metadata --locked` for one coherent DOM
-family and verify no Git or path sources remain. Run both `release-guard.sh v0.8.9`
-and `release-guard.sh pyv0.8.9`, the full gates and
+family and verify no Git sources remain. Run both `release-guard.sh v0.8.11` and
+`release-guard.sh pyv0.8.11`, the full gates and
 `cargo package -p turbo-html2pdf-core --locked`. Check package notices and npm
 pack contents against the registry dependency. Preserve the earlier acceptance
 receipt under its original SHA; do not relabel it as the final registry test.
 
 Commit and push the final repin, open the release PR when authorized, and wait
 for all required checks on its exact head. After a merge commit, verify its tree
-against the tested head. Only then create `v0.8.9` and `pyv0.8.9` on that same
+against the tested head. Only then create `v0.8.11` and `pyv0.8.11` on that same
 merge SHA and push the tags when publication is authorized.
 
 ## Optional Amazon Linux 2023 artifacts
