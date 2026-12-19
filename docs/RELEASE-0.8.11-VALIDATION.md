@@ -1,8 +1,23 @@
-# 0.8.11 local validation receipts
+# 0.8.11 validation receipts
 
-## Final Rust pin and benchmark
+## Published registry repin
 
-The current pin uses exact verified producer source `4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`.
+The actual published producer is `e3b04b9aa37568f809c7b235343d30e0ee8a509c`.
+Both 0.8.11 index entries are unyanked, downloaded archive hashes match Cargo.lock,
+and all 305 DOM and 552 layout archive members match the resolved source tree.
+Changed Rust members versus the earlier local candidate match the published tag.
+No local source replacement remains.
+
+The ordinary two-job NAPI release build passes with Rust 1.98.0 and strict warnings
+in 84 seconds. Its real addon reports 0.8.11 and renders a one-page, 11040-byte PDF.
+See the [registry receipt](evidence/release-0.8.11-registry-build.json) for exact
+hashes, paths and command. Full local suites and benchmarks were not repeated;
+required remote release CI retains its configured gates. Earlier receipts below
+are historical and are not relabeled as runs against the published archives.
+
+## Earlier 4ad Rust pin and benchmark
+
+This earlier pin used exact verified producer source `4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`.
 Receipt SHA256: `9c1b4a6f540d20a2d322d26475796d32e32f8f530fc0546b6e648543db1a033c`. Four normal Cargo packages,
 all six archive hashes and focused producer checks passed separately.
 

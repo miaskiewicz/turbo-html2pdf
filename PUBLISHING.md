@@ -10,29 +10,20 @@ The workflows are the executable procedure:
 | `vX.Y.Z` | `.github/workflows/release-crates.yml` | crates.io `turbo-html2pdf-core`, then `turbo-html2pdf-mcp` |
 | `pyvX.Y.Z` | `.github/workflows/release-py.yml` | PyPI `turbo-html2pdf`: four platform wheels and an sdist |
 
-## Current 0.8.11 preparation
+## Current 0.8.11 release
 
-Feature work for **0.8.11 is frozen**. All public Cargo, Node and Python version
-fields agree at 0.8.11; the unpublished private monorepo root stays 0.0.1.
-Generated WASM package versions are stamped by the release workflow.
+Feature work is frozen. All public Cargo, Node and Python versions are 0.8.11;
+the private root stays 0.0.1. Both exact DOM dependencies resolve from crates.io,
+with verified index entries and downloaded archive hashes from published producer
+`e3b04b9aa37568f809c7b235343d30e0ee8a509c`. No local source replacement remains.
+The ordinary NAPI release build and a real one-page PDF smoke pass.
 
-The branch uses exact DOM/layout 0.8.11 archives from producer
-`4ad6519a211d9ac2b7e0b31e2d207eead64fe99d`. Its ordinary NAPI release build
-and actual macOS addon load pass. The tested addon is staged beside the Node
-wrapper. The final quiet warm/cold jsPDF comparison wins three of four warm
-fixtures; report remains slower. Earlier full-suite/package receipts retain
-their original producer source.
-
-See the [local readiness receipt](docs/evidence/release-0.8.11-ready.json),
-[candidate notes](docs/RELEASE-0.8.11.md) and
-[validation record](docs/RELEASE-0.8.11-VALIDATION.md). Structural guards and
-package-notice checks pass. Other platform artifacts are assembled by release CI.
-
-The next dependency step is the producer's actual registry publication handoff.
-Compare published archives/index entries with these accepted packages, remove
-private source replacement in a clean registry build, and revalidate any archive
-differences. Final registry/package and configured CI/platform/binding gates still
-apply. Preparing or pushing this branch does not publish a release.
+See the [registry build receipt](docs/evidence/release-0.8.11-registry-build.json),
+[release notes](docs/RELEASE-0.8.11.md) and
+[validation record](docs/RELEASE-0.8.11-VALIDATION.md). Historical local suite and
+benchmark receipts keep their original producer source. Required remote CI,
+coverage and platform/binding release gates must pass before tags or publication.
+Both annotated tags must point to the verified release merge commit.
 
 ## Historical producer transitions
 

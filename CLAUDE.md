@@ -20,9 +20,9 @@ copy of `assets/fonts` — tests and benches read them through turbo-dom-layout'
 `t:`-directive / paged / PDF ones (tree-literal inputs come from turbo-dom-layout's
 `test_support::literal`; the S2 legacy-vs-Tree equivalence gate was retired at S5 with
 the legacy input).
-The 0.8.11 release candidate uses exact `=0.8.11` requirements and verified
-local producer archives. Local directory-source staging is not publication proof.
-Use [PUBLISHING.md](PUBLISHING.md) to verify the final published registry graph.
+The 0.8.11 release uses exact `=0.8.11` requirements and verified published
+registry crates. The local candidate source override has been removed.
+See [PUBLISHING.md](PUBLISHING.md) for release and registry checks.
 `release-guard` rejects Git patches and Git sources on a release tag.
 
 ## Release runbook

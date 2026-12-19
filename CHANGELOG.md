@@ -8,19 +8,13 @@ PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`
 
 ### Changed
 
-- Freeze the 0.8.11 feature scope. Public Cargo, Node and Python versions agree;
-  final local structural guards and staged macOS addon checks pass. Producer
-  registry publication and configured release CI remain required.
-- Adopt exact turbo-dom and turbo-dom-layout 0.8.11 requirements using verified
-  local producer packages. The verified `4ad6519a2` pin passes an ordinary NAPI
-  release build; keep earlier full-suite receipts scoped
-  to their original producer. Keep shared DOM/layout behavior in the producer;
-  preserve the existing public glyph-shaping API without a consumer shim.
-- Move the Rust workspace, public Node packages and Python project to 0.8.11
-  together. The private root and historical performance receipts stay unchanged.
-- Record [candidate scope](docs/RELEASE-0.8.11.md) and
-  [local checks](docs/RELEASE-0.8.11-VALIDATION.md). This is not a published release;
-  final registry, coverage and platform gates remain required.
+- Use exact published turbo-dom and turbo-dom-layout 0.8.11 crates. Verify registry
+  hashes and extracted source bytes; remove local candidate source replacement.
+- Move public Cargo, Node and Python packages to 0.8.11 together. Keep the private
+  root at 0.0.1 and retain earlier test and performance receipts with their source.
+- Preserve the existing public glyph-shaping API through the shared engine.
+  The ordinary NAPI registry build and real PDF smoke pass; release CI enforces
+  the configured coverage, platform and binding gates.
 
 ### Performance
 
