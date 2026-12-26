@@ -4,6 +4,15 @@ All notable changes to turbo-html2pdf are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer. The npm,
 PyPI, and crates.io packages release in lockstep from a `v*` tag (PyPI on `pyv*`).
 
+## [Unreleased]
+
+### Fixed
+
+- A `<tfoot>` now closes every page of a table split across pages, as Chrome prints
+  it: its height is kept free on each page, it follows the last row placed there,
+  and it ends the table after the last body row even when the source puts `<tfoot>`
+  before `<tbody>`. Before, footer rows were placed once, at their laid-out position.
+
 ## [0.8.11] — unreleased candidate
 
 ### Changed

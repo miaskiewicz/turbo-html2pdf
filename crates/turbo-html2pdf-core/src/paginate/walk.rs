@@ -9,7 +9,10 @@
 //! leaf taller than a page overflows with a [`LintCode::RegionOverflow`].
 //!
 //! Repeatable table headers (`BreakMeta.repeatable == Header`, AC-6.3/5.8) are
-//! re-emitted atop every continued page of the table they head.
+//! re-emitted atop every continued page of the table they head. Repeatable footers
+//! (`Footer`, a `<tfoot>`'s rows) close every page of a split table: their height is
+//! kept free on each page, they follow the last row placed there, and after the last
+//! body row they end the table, wherever the source put the `<tfoot>`.
 //!
 //! Coordinates: input fragments are in absolute galley space; output fragments
 //! are translated into page-local body coordinates (top-left of the body area is
@@ -209,6 +212,9 @@ struct Walker<'a> {
     /// unbreakable fragment that does not fit is then sliced, not moved on
     /// (miaskiewicz/turbo-html2pdf#57). Read by [`Self::placement`], reset after it.
     avoided_before: bool,
+    /// The repeatable footer rows of the innermost split table: emitted below the last
+    /// row on each page it breaks on, their height kept free on every page meanwhile.
+    footers: Vec<Fragment>,
 }
 
 /// A relatively offset block being split: its first page and its placed fragments.
@@ -244,6 +250,7 @@ impl<'a> Walker<'a> {
             placed: Vec::new(),
             threads: Vec::new(),
             avoided_before: false,
+            footers: Vec::new(),
         }
     }
 
@@ -255,7 +262,7 @@ impl<'a> Walker<'a> {
     /// The usable body height on the current page: the base capacity less this
     /// page's reserved footnote area.
     fn page_capacity(&self) -> f32 {
-        self.capacity - (self.reserve)(self.pages.len() - 1)
+        self.capacity - (self.reserve)(self.pages.len() - 1) - headers_height(&self.footers)
     }
 
     /// The galley gap to honor before `f` (0 for overlap), or at a page top the gap
@@ -297,8 +304,13 @@ impl<'a> Walker<'a> {
         }
     }
 
-    /// Start a fresh page, re-emitting `headers` at its top.
+    /// Start a fresh page, re-emitting `headers` at its top; the page ending closes
+    /// with the repeatable footers of the table it breaks.
     fn new_page(&mut self, headers: &[Fragment]) {
+        if !self.fresh {
+            let footers = self.footers.clone();
+            self.put_footers(&footers);
+        }
         self.pages.push(Vec::new());
         self.spans.push(PageSpan {
             capacity: self.page_capacity(),
@@ -325,6 +337,40 @@ impl<'a> Walker<'a> {
             let before = self.prev_bottom;
             self.new_page(headers);
             self.start = PageStart::Forced(before);
+        }
+    }
+
+    /// After a split table's last row: its `footers` end it there, in the space kept for
+    /// them (on a fresh page below `headers` when that space is gone), and the `outer`
+    /// table's footers are the active ones again.
+    fn end_footers(&mut self, outer: Vec<Fragment>, footers: &[Fragment], headers: &[Fragment]) {
+        self.footers = outer;
+        if self.cursor + headers_height(footers) > self.page_capacity() + 0.5 {
+            self.new_page(headers);
+        }
+        self.put_footers(footers);
+    }
+
+    /// A footer row met among a split table's rows is placed after them
+    /// ([`Self::end_footers`]); the flow passes over the place a `<tfoot>` written
+    /// before the body left for it, so no gap opens there.
+    fn pass_over_footer(&mut self, f: &Fragment) {
+        let top = self.flow_top(f);
+        if let Some(b) = self.prev_bottom.filter(|b| *b + 0.5 >= top) {
+            self.prev_bottom = Some(b.max(top + f.height));
+        }
+    }
+
+    /// Place repeatable `footers` right below the cursor, the gap before them closed. The
+    /// flow continues from the lower of the last content and the footers' galley place.
+    fn put_footers(&mut self, footers: &[Fragment]) {
+        for f in footers {
+            let top = self.cursor;
+            self.put(f, top);
+            self.cursor = top + f.height;
+            let bottom = self.flow_top(f) + f.height;
+            self.prev_bottom = Some(self.prev_bottom.map_or(bottom, |b| b.max(bottom)));
+            self.fresh = false;
         }
     }
 
@@ -1067,12 +1113,18 @@ impl<'a> Walker<'a> {
         } else {
             own_headers.clone()
         };
+        let own_footers = collect_footers(&f.children);
+        let outer_footers = (!own_footers.is_empty())
+            .then(|| std::mem::replace(&mut self.footers, own_footers.clone()));
         let last = last_content(self.boxes, &f.children);
         let sized = self.begin_sized(f);
         for h in &own_headers {
             self.emit(h);
         }
         self.place_children(f, &active, (tail, last), diags);
+        if let Some(outer) = outer_footers {
+            self.end_footers(outer, &own_footers, &active);
+        }
         self.end_block(f, (sized, last), headers);
     }
 
@@ -1115,7 +1167,9 @@ impl<'a> Walker<'a> {
         diags: &mut Diagnostics,
     ) {
         for (i, child) in f.children.iter().enumerate() {
-            if !is_repeat_header(child) {
+            if is_repeat_footer(child) {
+                self.pass_over_footer(child);
+            } else if !is_repeat_header(child) {
                 let after = self.tail_of(f, child, tail, Some(i) == last);
                 let kept = self.kept_with_next(&f.children, i);
                 self.avoided_before = avoided_before(&f.children, i);
@@ -1527,6 +1581,20 @@ fn is_paragraph(f: &Fragment) -> bool {
 /// True when a fragment is a repeatable table header.
 fn is_repeat_header(f: &Fragment) -> bool {
     f.break_meta.repeatable == Some(RepeatKind::Header)
+}
+
+/// True when a fragment is a repeatable table footer row.
+fn is_repeat_footer(f: &Fragment) -> bool {
+    f.break_meta.repeatable == Some(RepeatKind::Footer)
+}
+
+/// The repeatable-footer children of a block, in order.
+fn collect_footers(children: &[Fragment]) -> Vec<Fragment> {
+    children
+        .iter()
+        .filter(|c| is_repeat_footer(c))
+        .cloned()
+        .collect()
 }
 
 /// The repeatable-header children of a block, in order.

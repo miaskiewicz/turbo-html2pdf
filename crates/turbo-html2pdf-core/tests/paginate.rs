@@ -457,6 +457,96 @@ fn ac_6_3_repeatable_header_reemitted() {
     assert!(close(pages[1].body[0].height, 20.0));
 }
 
+/// A repeatable table footer row (`<tfoot>`) at galley `y`, told apart by its node id.
+fn footer_row(y: f32, h: f32) -> Fragment {
+    let mut f = boxf(y, h);
+    f.node_id = NodeId(9);
+    f.break_meta.repeatable = Some(turbo_html2pdf_core::RepeatKind::Footer);
+    f
+}
+
+/// Each page's body fragments as (node id, page-local y).
+fn placed(pages: &[turbo_html2pdf_core::Page]) -> Vec<Vec<(u32, f32)>> {
+    pages
+        .iter()
+        .map(|p| p.body.iter().map(|f| (f.node_id.0, f.y)).collect())
+        .collect()
+}
+
+#[test]
+fn repeatable_footer_closes_every_page_of_the_table() {
+    // Header 20, four 40px rows, footer 20, on 120px pages: the footer's height is kept
+    // free on each page, so two rows fit below the header, the footer follows them
+    // right away, and the next page repeats header and footer around the last two rows.
+    let mut header = boxf(0.0, 20.0);
+    header.break_meta.repeatable = Some(turbo_html2pdf_core::RepeatKind::Header);
+    let mut rows = vec![header];
+    rows.extend((0..4).map(|i| boxf(20.0 + 40.0 * i as f32, 40.0)));
+    rows.push(footer_row(180.0, 20.0));
+    let (pages, _) = run(&root(vec![container(0.0, rows)]), &cap120());
+    let got = placed(&pages);
+    assert_eq!(pages.len(), 2, "{got:?}");
+    for page in &got {
+        assert_eq!(page.len(), 4, "header, two rows, footer: {got:?}");
+        let (id, y) = page[3];
+        assert!(id == 9 && close(y, 100.0), "footer after the rows: {got:?}");
+    }
+}
+
+#[test]
+fn a_footer_written_before_the_body_still_ends_each_page() {
+    // `<tfoot>` before `<tbody>` in the source lays its row out above the body rows; it
+    // is still placed after them, with no gap left where it was.
+    let mut header = boxf(0.0, 20.0);
+    header.break_meta.repeatable = Some(turbo_html2pdf_core::RepeatKind::Header);
+    let mut rows = vec![header, footer_row(20.0, 20.0)];
+    rows.extend((0..4).map(|i| boxf(40.0 + 40.0 * i as f32, 40.0)));
+    let (pages, _) = run(&root(vec![container(0.0, rows)]), &cap120());
+    let got = placed(&pages);
+    assert_eq!(pages.len(), 2, "{got:?}");
+    for page in &got {
+        assert!(
+            close(page[1].1, 20.0),
+            "first row right below the header: {got:?}"
+        );
+        let (id, y) = *page.last().unwrap();
+        assert!(id == 9 && close(y, 100.0), "footer last: {got:?}");
+        assert_eq!(page.iter().filter(|(id, _)| *id == 9).count(), 1, "{got:?}");
+    }
+}
+
+#[test]
+fn a_footer_with_no_room_left_after_the_last_row_moves_on() {
+    // The last row (90px) does not fit beside the header and the footer's kept 20px even
+    // on a fresh page, so it overflows into that space and the footer goes on a page of
+    // its own, below the repeated header.
+    let mut header = boxf(0.0, 20.0);
+    header.break_meta.repeatable = Some(turbo_html2pdf_core::RepeatKind::Header);
+    let rows = vec![
+        header,
+        boxf(20.0, 40.0),
+        boxf(60.0, 90.0),
+        footer_row(150.0, 20.0),
+    ];
+    let (pages, _) = run(&root(vec![container(0.0, rows)]), &cap120());
+    let ids: Vec<Vec<u32>> = placed(&pages)
+        .iter()
+        .map(|p| p.iter().map(|(id, _)| *id).collect())
+        .collect();
+    // Page 1: header, first row, footer; page 2: header and the tall row, no room left;
+    // page 3: header and footer.
+    assert_eq!(ids, [vec![0, 0, 9], vec![0, 0], vec![0, 9]]);
+}
+
+#[test]
+fn a_table_that_fits_keeps_its_footer_where_it_is() {
+    let mut header = boxf(0.0, 20.0);
+    header.break_meta.repeatable = Some(turbo_html2pdf_core::RepeatKind::Header);
+    let rows = vec![header, boxf(20.0, 40.0), footer_row(60.0, 20.0)];
+    let (pages, _) = run(&root(vec![container(0.0, rows)]), &cap120());
+    assert_eq!(pages.len(), 1);
+}
+
 // --------------------------------------------------------------------------
 // orphans / widows (§6.2)
 // --------------------------------------------------------------------------
